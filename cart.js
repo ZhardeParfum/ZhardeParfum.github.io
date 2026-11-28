@@ -1,11 +1,11 @@
 (function(){
 "use strict";
-var CFG={"ship": null, "orders": "https://script.google.com/macros/s/AKfycbykuUSdX_7BTnXZTG7FChqt9n42rMIb3mA7xjdPf8LBJTltQVilfOYxzAUNYBm2KqJn/exec", "wa": "601137267911", "sizes": [{"v": "10ml", "p": 12}, {"v": "30ml", "p": 35}, {"v": "100ml", "p": 100}], "items": {"ember": {"name": "Ember", "color": "#e0662a"}, "solace": {"name": "Solace", "color": "#9a9488"}, "azure": {"name": "Azure", "color": "#4a8fd0"}, "sovereign": {"name": "Sovereign", "color": "#b8743a"}, "bombshell": {"name": "Bombshell", "color": "#c2457d"}, "dulcette": {"name": "Dulcette", "color": "#c96b88"}, "elysian": {"name": "Elysian", "color": "#b08a4a"}, "florea": {"name": "Florea", "color": "#d0405a"}, "baccarat": {"name": "Baccarat", "color": "#8e2b30"}, "discovery": {"name": "Discovery Set", "color": "#b8862b", "set": 1, "price": 89, "note": "9 scents × 10ml"}}};
+var CFG={"ship": null, "orders": "https://script.google.com/macros/s/AKfycbx_zZLA8Zy_O8R1Cxwsn0_M2iAO6WmzMWtolSe2AQUWHdNjINC9gQSHN8Kgn02oloa3Pw/exec", "wa": "601137267911", "sizes": [{"v": "10ml", "p": 12}, {"v": "30ml", "p": 35}, {"v": "100ml", "p": 100}], "items": {"ember": {"name": "Ember", "color": "#e0662a"}, "solace": {"name": "Solace", "color": "#9a9488"}, "azure": {"name": "Azure", "color": "#4a8fd0"}, "sovereign": {"name": "Sovereign", "color": "#b8743a"}, "bombshell": {"name": "Bombshell", "color": "#c2457d"}, "dulcette": {"name": "Dulcette", "color": "#c96b88"}, "elysian": {"name": "Elysian", "color": "#b08a4a"}, "florea": {"name": "Florea", "color": "#d0405a"}, "baccarat": {"name": "Baccarat", "color": "#8e2b30"}, "discovery": {"name": "Discovery Set", "color": "#b8862b", "set": 1, "price": 89, "note": "9 scents × 10ml"}}};
 var KEY="zharde_cart_v1",items=CFG.items,sizes=CFG.sizes;
 var TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>';
 function price(v){for(var i=0;i<sizes.length;i++)if(sizes[i].v===v)return sizes[i].p;return 0}
 function lineP(l){var t=items[l.slug];return t&&t.set?t.price:price(l.size)}
-function calc(sel){var sub=0,bq=0,n30=0,n100=0;sel.forEach(function(l){var t=lineP(l)*l.units;sub+=t;if(!items[l.slug].set&&l.size!=="10ml"){bq+=l.units;if(l.size==="100ml")n100+=l.units;else n30+=l.units}});var T={"3,0":10,"0,2":10,"0,3":25,"1,1":10},d=T[n30+","+n100]||0;return{sub:sub,d:d,tot:sub-d,bq:bq,n30:n30,n100:n100}}
+function calc(sel){var sub=0,bq=0,n30=0,n100=0;sel.forEach(function(l){var t=lineP(l)*l.units;sub+=t;if(!items[l.slug].set&&l.size!=="10ml"){bq+=l.units;if(l.size==="100ml")n100+=l.units;else n30+=l.units}});var T={"3,0":5,"0,2":10,"0,3":25,"1,1":10},d=T[n30+","+n100]||0;return{sub:sub,d:d,tot:sub-d,bq:bq,n30:n30,n100:n100}}
 function valid(l){return l&&items[l.slug]&&lineP(l)>0&&l.units>=1&&l.units<=99}
 function load(){try{var a=JSON.parse(localStorage.getItem(KEY));return Array.isArray(a)?a.filter(valid):[]}catch(e){return[]}}
 var cart=load();
@@ -70,7 +70,7 @@ function render(){
   '<button type="button" class="del" aria-label="Remove '+esc(it.name)+' from cart">'+TRASH+'</button></li>'}).join("");
  var empty=!cart.length,sel=cart.filter(function(l){return l.sel}),sum=0;
  var cc=calc(sel);sum=cc.tot;var zd=dr.querySelector('.zd');
- if(cc.d){zd.textContent='Buy '+cc.bq+' saving: −RM'+cc.d+' (subtotal RM'+cc.sub+')';zd.hidden=false}else if(cc.n30===1&&!cc.n100){zd.textContent='Add 2 more 30ml for 3 × 30ml at RM95, or 1 × 100ml for 30ml + 100ml at RM125.';zd.hidden=false}else if(cc.n30===2&&!cc.n100){zd.textContent='Add 1 more 30ml to get 3 × 30ml for RM95.';zd.hidden=false}else if(!cc.n30&&cc.n100===1){zd.textContent='Add 1 more 100ml for 2 × 100ml at RM190, or 1 × 30ml for 30ml + 100ml at RM125.';zd.hidden=false}else if(!cc.n30&&cc.n100===2){zd.textContent='Add 1 more 100ml to get 3 × 100ml for RM275.';zd.hidden=false}else zd.hidden=true;
+ if(cc.d){zd.textContent='Buy '+cc.bq+' saving: −RM'+cc.d+' (subtotal RM'+cc.sub+')';zd.hidden=false}else if(cc.n30===1&&!cc.n100){zd.textContent='Add 2 more 30ml for 3 × 30ml at RM100, or 1 × 100ml for 30ml + 100ml at RM125.';zd.hidden=false}else if(cc.n30===2&&!cc.n100){zd.textContent='Add 1 more 30ml to get 3 × 30ml for RM100.';zd.hidden=false}else if(!cc.n30&&cc.n100===1){zd.textContent='Add 1 more 100ml for 2 × 100ml at RM190, or 1 × 30ml for 30ml + 100ml at RM125.';zd.hidden=false}else if(!cc.n30&&cc.n100===2){zd.textContent='Add 1 more 100ml to get 3 × 100ml for RM275.';zd.hidden=false}else zd.hidden=true;
  emptyEl.hidden=!empty;list.hidden=empty;foot.hidden=empty;
  allBox.checked=!empty&&sel.length===cart.length;allBox.indeterminate=sel.length>0&&sel.length<cart.length;
  sumEl.textContent="RM"+sum;go.disabled=!sel.length;go.textContent=sel.length?"Check out ("+sel.length+")":"Check out";
@@ -81,13 +81,26 @@ function closePay(){if(payEl){payEl.remove();payEl=null;document.body.style.over
 function esc2(s){return String(s).replace(/[&<>"]/g,function(x){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[x]})}
 function payTotal(o){return o.k.tot+(o.method!=="cod"&&typeof CFG.ship==="number"?CFG.ship:0)}
 function buildMsg(o,paid){var k=o.k,v=o.v,ship=typeof CFG.ship==="number",cod=o.method==="cod";
- var lines=o.its.map(function(x){return x.name+" – "+x.size+" – Qty "+x.qty+" – RM"+x.amount}).join("\n");
- if(cod)return "Hai ZHARDÉ, saya ingin membuat pesanan (COD).\nOrder No: "+o.no+"\nKaedah: COD (Shah Alam & kawasan berhampiran sahaja)\n\nItem:\n"+lines+"\n\nSubtotal: RM"+k.sub+(k.d?"\nBuy "+k.bq+" saving: -RM"+k.d:"")+(k.d?"\nJumlah selepas diskaun: RM"+k.tot:"");
- return (paid?"Hai ZHARDÉ, saya telah membuat pembayaran melalui DuitNow QR.":"Hai ZHARDÉ, saya ingin membuat pesanan.")+"\nOrder No: "+o.no+"\nKaedah: Door Delivery (Post)\nNama: "+v.n+"\nTelefon: "+v.p+"\nAlamat: "+v.a+", "+v.z+" "+v.c+", "+v.s+"\n\nItem:\n"+lines+
+ var lines=o.its.map(function(x){return (multi(o)?"["+x.id+"] ":"")+x.name+" – "+x.size+" – Qty "+x.qty+" – RM"+x.amount}).join("\n");
+ if(cod)return "Hai ZHARDÉ, saya ingin membuat pesanan (COD).\n"+idLabel(o)+": "+o.no+"\nKaedah: COD (Shah Alam & kawasan berhampiran sahaja)\n\nItem:\n"+lines+"\n\nSubtotal: RM"+k.sub+(k.d?"\nBuy "+k.bq+" saving: -RM"+k.d:"")+(k.d?"\nJumlah selepas diskaun: RM"+k.tot:"");
+ return (paid?"Hai ZHARDÉ, saya telah membuat pembayaran melalui DuitNow QR.":"Hai ZHARDÉ, saya ingin membuat pesanan.")+"\n"+idLabel(o)+": "+o.no+"\nKaedah: Door Delivery (Post)\nNama: "+v.n+"\nTelefon: "+v.p+"\nAlamat: "+v.a+", "+v.z+" "+v.c+", "+v.s+"\n\nItem:\n"+lines+
   "\n\nSubtotal: RM"+k.sub+(k.d?"\nBuy "+k.bq+" saving: -RM"+k.d:"")+"\nShipping: "+(ship?"RM"+CFG.ship:"akan disahkan semasa pengesahan pesanan")+
   "\n"+(ship?"Jumlah":"Total (belum termasuk penghantaran)")+": RM"+payTotal(o)+(v.t?"\nNota: "+v.t:"")+
   "\n\n"+(paid?"Bukti pembayaran saya lampirkan dalam chat ini.":"Mohon pengesahan pesanan dan kaedah pembayaran.")+" Terima kasih."}
-function payload(o,paid,receipt){var v=o.v;return{orderNo:o.no,name:v.n,phone:v.p,address:v.a,city:v.c,state:v.s,postcode:v.z,note:v.t,items:o.its,subtotal:o.k.sub,discount:o.k.d,shipping:o.method==="cod"?"-":(typeof CFG.ship==="number"?CFG.ship:"TBC"),total:payTotal(o),payment:o.method==="cod"?"COD":(paid?"Customer says paid":"Pending"),method:o.method==="cod"?"COD":"Door Delivery (Post)",receipt:receipt||null}}
+function reserve(o,ok,bad){
+ if(!(CFG.orders&&window.fetch)){bad("Ordering is unavailable right now. Please contact ZHARDÉ on WhatsApp.");return}
+ var body=JSON.stringify({action:"reserve",token:o.token,method:o.method==="cod"?"COD":"POST",items:o.its.map(function(x){return{slug:x.slug,size:x.sz,qty:x.qty}})});
+ fetch(CFG.orders,{method:"POST",body:body}).then(function(r){return r.json()}).then(function(r){
+  if(!r||!r.ok||!r.master||!r.items||r.items.length!==o.its.length)throw new Error("bad");
+  o.master=r.master;o.its.forEach(function(x,i){x.id=r.items[i].id});
+  o.no=o.its.length===1?o.its[0].id:o.master;ok()}).catch(function(){bad("We could not reserve your order number. Please check your connection and try again.")})}
+function withIds(o,ok,btn,say){
+ if(o.no){ok();return}
+ var t=btn?btn.textContent:"";if(btn){btn.disabled=true;btn.textContent="Reserving your order number…"}
+ reserve(o,function(){if(btn){btn.disabled=false;btn.textContent=t}ok()},function(m){if(btn){btn.disabled=false;btn.textContent=t}if(say)say(m)})}
+function multi(o){return o.its.length>1}
+function idLabel(o){return multi(o)?"Master Order ID":"Order ID"}
+function payload(o,paid,receipt){var v=o.v;return{orderNo:o.no,master:o.master,name:v.n,phone:v.p,address:v.a,city:v.c,state:v.s,postcode:v.z,note:v.t,items:o.its,subtotal:o.k.sub,discount:o.k.d,shipping:o.method==="cod"?"-":(typeof CFG.ship==="number"?CFG.ship:"TBC"),total:payTotal(o),payment:o.method==="cod"?"COD":(paid?"Customer says paid":"Pending"),method:o.method==="cod"?"COD":"Door Delivery (Post)",receipt:receipt||null}}
 function stamp(o){return o.date||(o.date=new Date().toLocaleString("en-MY",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}))}
 function statusText(o,paid){return o.method==="cod"?"Order ready · COD to be confirmed":(paid?"Payment claimed · awaiting verification":"Awaiting payment")}
 function makeReceipt(o,paid){try{
@@ -98,7 +111,7 @@ function makeReceipt(o,paid){try{
   function rule(yy){if(!draw)return;c.strokeStyle="#cdbda5";c.lineWidth=1;c.beginPath();c.moveTo(P,yy);c.lineTo(W-P,yy);c.stroke()}
   y+=12;T("ZHARDÉ PARFUM",P,y,"500 13px "+SANS,GOLD);
   y+=38;T("Order Receipt",P,y,"500 36px "+SERIF,INK);
-  y+=30;T("Order No  "+o.no,P,y,"500 16px "+SANS,INK);
+  y+=30;T(idLabel(o).toUpperCase()+"  "+o.no,P,y,"500 16px "+SANS,INK);
   y+=22;T(stamp(o),P,y,"300 14px "+SANS,MUTE);
   y+=28;T("● "+statusText(o,paid),P,y,"500 14px "+SANS,cod||paid?"#1b6b3a":"#8a5a00");
   y+=18;rule(y);
@@ -106,7 +119,7 @@ function makeReceipt(o,paid){try{
   var info=cod?["Cash on Delivery (COD)","Shah Alam & nearby areas only"]:[v.n+" · "+v.p].concat(wrap(v.a+", "+v.z+" "+v.c+", "+v.s,"400 15px "+SANS,W-2*P),v.t?wrap("Note: "+v.t,"italic 400 14px "+SANS,W-2*P):[]);
   info.forEach(function(t,n){y+=22;T(t,P,y,(n&&v.t&&t.indexOf("Note:")===0?"italic 400 14px ":"400 15px ")+SANS,INK)});
   y+=18;rule(y);
-  o.its.forEach(function(x){y+=28;T(x.name,P,y,"500 16px "+SANS,INK);T("RM"+x.amount,W-P,y,"600 16px "+SANS,INK,"right");y+=19;T(x.size+" × "+x.qty,P,y,"300 13px "+SANS,MUTE);y+=10;rule(y)});
+  o.its.forEach(function(x){y+=28;T(x.name,P,y,"500 16px "+SANS,INK);T("RM"+x.amount,W-P,y,"600 16px "+SANS,INK,"right");y+=19;T(x.size+" × "+x.qty+(multi(o)?"  ·  "+x.id:""),P,y,"300 13px "+SANS,MUTE);y+=10;rule(y)});
   y+=26;T("Subtotal",P,y,"400 15px "+SANS,INK);T("RM"+k.sub,W-P,y,"400 15px "+SANS,INK,"right");
   if(k.d){y+=24;T("Buy "+k.bq+" saving",P,y,"400 15px "+SANS,INK);T("−RM"+k.d,W-P,y,"400 15px "+SANS,INK,"right")}
   if(!cod){y+=24;T("Shipping",P,y,"400 15px "+SANS,INK);T(ship?"RM"+CFG.ship:"To be confirmed",W-P,y,"400 15px "+SANS,INK,"right")}
@@ -125,9 +138,9 @@ function sendWA(o,paid){record(o,paid);openWA(o,paid);showReceipt(o,paid)}
 function who(o,label){var v=o.v;if(o.method==="cod")return '<div class="zpb1"><p class="zpl">Delivery</p><p>Cash on Delivery (COD)<br>Shah Alam &amp; nearby areas only</p></div>';return '<div class="zpb1"><p class="zpl">'+label+'</p><p>'+esc2(v.n)+" · "+esc2(v.p)+"<br>"+esc2(v.a)+", "+esc2(v.z)+" "+esc2(v.c)+", "+esc2(v.s)+(v.t?"<br><i>Note: "+esc2(v.t)+"</i>":"")+'</p></div>'}
 function showReceipt(o,paid){if(!payEl)return;var k=o.k,ship=typeof CFG.ship==="number",tot=payTotal(o),cod=o.method==="cod";
  payEl.querySelector(".zpp").innerHTML='<div class="zph"><h2>Order Receipt</h2><button type="button" class="zpx" aria-label="Close">&times;</button></div>'+
- '<p class="zrb">ZHARDÉ PARFUM</p><p class="zpn">Order No <b>'+esc2(o.no)+'</b><br>'+esc2(stamp(o))+'</p>'+
+ '<p class="zrb">ZHARDÉ PARFUM</p><p class="zpn">'+idLabel(o)+' <b>'+esc2(o.no)+'</b><br>'+esc2(stamp(o))+'</p>'+
  '<p class="zst2 '+(paid||cod?"zv":"zw")+'">'+statusText(o,paid)+'</p>'+who(o,"Customer")+
- '<ul class="zpi">'+o.its.map(function(x){return"<li><span>"+esc2(x.name)+"<small>"+esc2(x.size)+" × "+x.qty+"</small></span><b>RM"+x.amount+"</b></li>"}).join("")+'</ul>'+
+ '<ul class="zpi">'+o.its.map(function(x){return"<li><span>"+esc2(x.name)+"<small>"+esc2(x.size)+" × "+x.qty+(multi(o)?" · "+esc2(x.id):"")+"</small></span><b>RM"+x.amount+"</b></li>"}).join("")+'</ul>'+
  '<div class="zpt"><p><span>Subtotal</span><span>RM'+k.sub+'</span></p>'+(k.d?'<p><span>Buy '+k.bq+' saving</span><span>−RM'+k.d+'</span></p>':'')+(cod?'':'<p><span>Shipping</span><span>'+(ship?"RM"+CFG.ship:"To be confirmed")+'</span></p>')+'<p class="zpg"><span>'+(cod||ship?"Total":"Total (excl. shipping)")+'</span><span>RM'+tot+'</span></p></div>'+
  '<p class="zpf zpm">'+(cod?"Payment: to be arranged with ZHARDÉ on WhatsApp":"Payment method: DuitNow QR · Payee: ZHARDE PARFUM SIGNATURE")+'</p>'+
  '<p class="zpf">'+(cod?"Tap Send in WhatsApp to complete your order. ZHARDÉ will reply with the COD place and time.":"Tap Send in WhatsApp to complete your order, and attach your payment screenshot in the chat. Your order is confirmed after ZHARDÉ verifies your payment.")+'</p>'+
@@ -138,8 +151,8 @@ function showReceipt(o,paid){if(!payEl)return;var k=o.k,ship=typeof CFG.ship==="
  payEl.scrollTop=0;payEl.querySelector(".zpx").focus()}
 function showPay(o){var k=o.k,ship=typeof CFG.ship==="number",tot=payTotal(o);
  openModal('<div class="zph"><h2>Order Summary</h2><button type="button" class="zpx" aria-label="Close">&times;</button></div>'+
- '<p class="zpn">Order No <b>'+esc2(o.no)+'</b></p>'+who(o,"Deliver to")+
- '<ul class="zpi">'+o.its.map(function(x){return"<li><span>"+esc2(x.name)+"<small>"+esc2(x.size)+" × "+x.qty+"</small></span><b>RM"+x.amount+"</b></li>"}).join("")+'</ul>'+
+ '<p class="zpn">'+idLabel(o)+' <b>'+esc2(o.no)+'</b></p>'+who(o,"Deliver to")+
+ '<ul class="zpi">'+o.its.map(function(x){return"<li><span>"+esc2(x.name)+"<small>"+esc2(x.size)+" × "+x.qty+(multi(o)?" · "+esc2(x.id):"")+"</small></span><b>RM"+x.amount+"</b></li>"}).join("")+'</ul>'+
  '<div class="zpt"><p><span>Subtotal</span><span>RM'+k.sub+'</span></p>'+(k.d?'<p><span>Buy '+k.bq+' saving</span><span>−RM'+k.d+'</span></p>':'')+'<p><span>Shipping</span><span>'+(ship?"RM"+CFG.ship:"Confirmed on WhatsApp")+'</span></p><p class="zpg"><span>'+(ship?"Total to pay":"Total (excl. shipping)")+'</span><span>RM'+tot+'</span></p></div>'+
  '<h3>Pay with DuitNow QR</h3><ol class="zps"><li>Scan the QR with your banking or e-wallet app.</li><li>Pay <b>RM'+tot+'</b> and use <b>'+esc2(o.no)+'</b> as the reference.</li><li>Tap the green button to send your order on WhatsApp.</li><li>Attach your payment screenshot in the WhatsApp chat.</li></ol>'+
  '<img class="zqr" src="images/duitnow-qr.png" alt="DuitNow QR for ZHARDE PARFUM SIGNATURE" width="320">'+
@@ -150,15 +163,16 @@ function showPay(o){var k=o.k,ship=typeof CFG.ship==="number",tot=payTotal(o);
  payEl.querySelector(".zlater").addEventListener("click",function(){sendWA(o,false)});
  payEl.querySelector(".zpx").focus()}
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closePay()});
-function newNo(){var d=new Date(),pad=function(x){return (x<10?"0":"")+x};return "ZH"+String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
-function mkOrder(lines){return{no:newNo(),k:calc(lines),method:"",v:{n:"",p:"",a:"",c:"",s:"",z:"",t:""},its:lines.map(function(l){var it=items[l.slug];return{name:"Zharde "+it.name,size:it.set?it.note:l.size,qty:l.units,amount:lineP(l)*l.units}})}}
+function newToken(){var a="";try{var u=new Uint8Array(16);crypto.getRandomValues(u);for(var i=0;i<u.length;i++)a+=(u[i]<16?"0":"")+u[i].toString(16)}catch(e){a=(Date.now().toString(16)+Math.random().toString(16).slice(2)+Math.random().toString(16).slice(2)).slice(0,32)}return a}
+function oldRandomNo_unused(){var d=new Date(),pad=function(x){return (x<10?"0":"")+x};return "ZH"+String(d.getFullYear()).slice(2)+pad(d.getMonth()+1)+pad(d.getDate())+"-"+Math.random().toString(36).slice(2,6).toUpperCase()}
+function mkOrder(lines){return{no:"",master:"",token:newToken(),k:calc(lines),method:"",v:{n:"",p:"",a:"",c:"",s:"",z:"",t:""},its:lines.map(function(l){var it=items[l.slug];return{name:"Zharde "+it.name,size:it.set?it.note:l.size,qty:l.units,amount:lineP(l)*l.units,slug:l.slug,sz:l.size,id:""}})}}
 function openModal(html,label){closePay();payEl=document.createElement("div");payEl.className="zpay";payEl.setAttribute("role","dialog");payEl.setAttribute("aria-modal","true");payEl.setAttribute("aria-label",label);payEl.innerHTML='<div class="zpp">'+html+'</div>';document.body.appendChild(payEl);document.body.style.overflow="hidden";payEl.addEventListener("click",function(e){if(e.target===payEl)closePay()});var x=payEl.querySelector(".zpx");if(x)x.addEventListener("click",closePay);return payEl}
 function sumLine(o){return o.its.length+" item"+(o.its.length>1?"s":"")+" · RM"+o.k.tot}
 function showChoose(o){openModal('<div class="zph"><h2>How would you like to receive it?</h2><button type="button" class="zpx" aria-label="Close">&times;</button></div><p class="zpn">Your order: '+sumLine(o)+'</p>'+
  '<button type="button" class="zopt zcod"><b>Cash on Delivery (COD)</b><span>Pay on delivery or in advance, as you prefer.</span><em>Shah Alam and nearby areas only</em><small>Goes straight to WhatsApp. We confirm the place and time with you.</small></button>'+
  '<button type="button" class="zopt zpostb"><b>Door Delivery</b><span>Delivered to your address by post.</span><small>Fill in your details first, then pay by DuitNow QR. Shipping is confirmed on WhatsApp.</small></button>'+
  '<p class="zpf">COD covers Shah Alam and nearby areas only. For other areas, please choose Door Delivery.</p>','Choose delivery method');
- payEl.querySelector(".zcod").addEventListener("click",function(){o.method="cod";record(o,false);openWA(o,false);showReceipt(o,false)});
+ payEl.querySelector(".zcod").addEventListener("click",function(){o.method="cod";var b=this;withIds(o,function(){record(o,false);openWA(o,false);showReceipt(o,false)},b,function(m){var e=payEl.querySelector(".zerr");if(!e){e=document.createElement("p");e.className="zerr";e.setAttribute("role","alert");b.insertAdjacentElement("afterend",e)}e.textContent=m;e.hidden=false})});
  payEl.querySelector(".zpostb").addEventListener("click",function(){o.method="post";showDetails(o)});
  payEl.querySelector(".zcod").focus()}
 function showDetails(o){var cu={};try{cu=JSON.parse(localStorage.getItem("zharde_cust"))||{}}catch(e){}
@@ -172,7 +186,7 @@ function showDetails(o){var cu={};try{cu=JSON.parse(localStorage.getItem("zharde
   var bad=!v.n?".zn":v.p.replace(/\D/g,"").length<9?".zp":!v.a?".zad":!v.c?".zct":!v.s?".zst":!/^\d{5}$/.test(v.z)?".zpc":"";
   if(bad){er.textContent="Please complete your name, phone, address, city, state and a 5-digit postcode.";er.hidden=false;q(bad).focus();return}
   try{localStorage.setItem("zharde_cust",JSON.stringify({n:v.n,p:v.p,a:v.a,c:v.c,s:v.s,z:v.z}))}catch(e){}
-  o.v=v;showPay(o)});
+  o.v=v;var cb=this;withIds(o,function(){showPay(o)},cb,function(m){er.textContent=m;er.hidden=false})});
  q(".zn").focus()}
 function checkout(){var sel=cart.filter(function(l){return l.sel});if(!sel.length)return;showChoose(mkOrder(sel))}
 function buyNow(slug,size,units){var l={slug:slug,size:size,units:units,sel:true};if(!items[slug]||!(lineP(l)>0))return;showChoose(mkOrder([l]))}
