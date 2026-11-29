@@ -85,7 +85,7 @@ function shipAmt(o){return o.method==="cod"?0:(isEast(o.v)?16:7)}
 function payTotal(o){return o.k.tot+shipAmt(o)}
 function buildMsg(o,paid){var k=o.k,v=o.v,ship=true,cod=o.method==="cod";
  var lines=o.its.map(function(x){return (multi(o)?"["+x.id+"] ":"")+x.name+" – "+x.size+" – Qty "+x.qty+" – RM"+x.amount}).join("\n");
- if(cod)return "Hai ZHARDÉ, saya ingin membuat pesanan (COD).\n"+idLabel(o)+": "+o.no+"\nKaedah: COD (Shah Alam & kawasan berhampiran sahaja)\n\nItem:\n"+lines+"\n\nSubtotal: RM"+k.sub+(k.d?"\nBuy "+k.bq+" saving: -RM"+k.d:"")+(k.d?"\nJumlah selepas diskaun: RM"+k.tot:"")+"\nJumlah COD: RM"+payTotal(o);
+ if(cod)return "Hai ZHARDÉ, saya ingin membuat pesanan (COD).\n"+idLabel(o)+": "+o.no+"\nNama: "+(o.cname||"COD Customer")+"\nKaedah: COD (Shah Alam & kawasan berhampiran sahaja)\n\nItem:\n"+lines+"\n\nSubtotal: RM"+k.sub+(k.d?"\nBuy "+k.bq+" saving: -RM"+k.d:"")+(k.d?"\nJumlah selepas diskaun: RM"+k.tot:"")+"\nJumlah COD: RM"+payTotal(o);
  return (paid?"Hai ZHARDÉ, saya telah membuat pembayaran melalui DuitNow QR.":"Hai ZHARDÉ, saya ingin membuat pesanan.")+"\n"+idLabel(o)+": "+o.no+"\nKaedah: Door Delivery (Post)\nNama: "+v.n+"\nTelefon: "+v.p+"\nAlamat: "+v.a+", "+v.z+" "+v.c+", "+v.s+"\n\nItem:\n"+lines+
   "\n\nSubtotal: RM"+k.sub+(k.d?"\nBuy "+k.bq+" saving: -RM"+k.d:"")+"\nShipping: "+(ship?"RM"+shipAmt(o):"akan disahkan semasa pengesahan pesanan")+
   "\n"+(ship?"Jumlah":"Total (belum termasuk penghantaran)")+": RM"+payTotal(o)+(v.t?"\nNota: "+v.t:"")+
@@ -103,9 +103,9 @@ function withIds(o,ok,btn,say){
  reserve(o,function(){if(btn){btn.disabled=false;btn.textContent=t}ok()},function(m){if(btn){btn.disabled=false;btn.textContent=t}if(say)say(m)})}
 function multi(o){return o.its.length>1}
 function idLabel(o){return multi(o)?"Master Order ID":"Order ID"}
-function payload(o,paid,receipt){var v=o.v;return{orderNo:o.no,master:o.master,name:v.n,phone:v.p,address:v.a,city:v.c,state:v.s,postcode:v.z,note:v.t,items:o.its,subtotal:o.k.sub,discount:o.k.d,shipping:shipAmt(o),total:payTotal(o),payment:o.method==="cod"?"COD":(paid?"Customer says paid":"Pending"),method:o.method==="cod"?"COD":"Door Delivery (Post)",receipt:receipt||null}}
+function payload(o,paid,receipt){var v=o.v;return{orderNo:o.no,master:o.master,name:o.method==="cod"?(o.cname||""):v.n,phone:v.p,address:v.a,city:v.c,state:v.s,postcode:v.z,note:v.t,items:o.its,subtotal:o.k.sub,discount:o.k.d,shipping:shipAmt(o),total:payTotal(o),payment:o.method==="cod"?"COD":(paid?"Customer says paid":"Pending"),method:o.method==="cod"?"COD":"Door Delivery (Post)",receipt:receipt||null}}
 function stamp(o){return o.date||(o.date=new Date().toLocaleString("en-MY",{timeZone:"Asia/Kuala_Lumpur",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}))}
-function statusText(o,paid){return o.method==="cod"?"Order ready · COD to be confirmed":(paid?"Payment claimed · awaiting verification":"Awaiting payment")}
+function statusText(o,paid){return o.method==="cod"?"Order confirmed":(paid?"Order confirmed · payment being verified":"Order confirmed · awaiting payment")}
 function makeReceipt(o,paid){try{
  var S=1.5,W=520,P=28,k=o.k,v=o.v,cod=o.method==="cod",ship=true,tot=payTotal(o),SERIF='"Cormorant Garamond",Georgia,serif',SANS='Jost,Arial,sans-serif',INK="#1a1209",MUTE="#6e5a5d",GOLD="#8f6a2e";
  function run(c,draw){var y=P;
@@ -119,7 +119,7 @@ function makeReceipt(o,paid){try{
   y+=28;T("● "+statusText(o,paid),P,y,"500 14px "+SANS,cod||paid?"#1b6b3a":"#8a5a00");
   y+=18;rule(y);
   y+=24;T(cod?"DELIVERY":"DELIVER TO",P,y,"500 11px "+SANS,MUTE);
-  var info=cod?["Customer: COD Customer","Order type: Cash on Delivery (COD)","Shah Alam & nearby areas only"]:[v.n+" · "+v.p].concat(wrap(v.a+", "+v.z+" "+v.c+", "+v.s,"400 15px "+SANS,W-2*P),v.t?wrap("Note: "+v.t,"italic 400 14px "+SANS,W-2*P):[]);
+  var info=cod?["Customer: "+(o.cname||"COD Customer"),"Order type: Cash on Delivery (COD)","Shah Alam & nearby areas only"]:[v.n+" · "+v.p].concat(wrap(v.a+", "+v.z+" "+v.c+", "+v.s,"400 15px "+SANS,W-2*P),v.t?wrap("Note: "+v.t,"italic 400 14px "+SANS,W-2*P):[]);
   info.forEach(function(t,n){y+=22;T(t,P,y,(n&&v.t&&t.indexOf("Note:")===0?"italic 400 14px ":"400 15px ")+SANS,INK)});
   y+=18;rule(y);
   o.its.forEach(function(x){y+=28;T(x.name,P,y,"500 16px "+SANS,INK);T("RM"+x.amount,W-P,y,"600 16px "+SANS,INK,"right");y+=19;T(x.size+" × "+x.qty+" @ RM"+Math.round(x.amount/x.qty*100)/100+(multi(o)?"  ·  "+x.id:""),P,y,"300 13px "+SANS,MUTE);y+=10;rule(y)});
@@ -138,7 +138,7 @@ function record(o,paid){if(!(CFG.orders&&window.fetch))return;stamp(o);
  var r=makeReceipt(o,paid);if(r)try{fetch(CFG.orders,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(payload(o,paid,r))}).catch(function(){})}catch(e){}}
 function openWA(o,paid){var a=document.createElement("a");a.href="https://wa.me/"+CFG.wa+"?text="+encodeURIComponent(buildMsg(o,paid));a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}
 function sendWA(o,paid){record(o,paid);openWA(o,paid);showReceipt(o,paid)}
-function who(o,label){var v=o.v;if(o.method==="cod")return '<div class="zpb1"><p class="zpl">Delivery</p><p>Customer: COD Customer<br>Cash on Delivery (COD)<br>Shah Alam &amp; nearby areas only</p></div>';return '<div class="zpb1"><p class="zpl">'+label+'</p><p>'+esc2(v.n)+" · "+esc2(v.p)+"<br>"+esc2(v.a)+", "+esc2(v.z)+" "+esc2(v.c)+", "+esc2(v.s)+(v.t?"<br><i>Note: "+esc2(v.t)+"</i>":"")+'</p></div>'}
+function who(o,label){var v=o.v;if(o.method==="cod")return '<div class="zpb1"><p class="zpl">Delivery</p><p>Customer: '+esc2(o.cname||"COD Customer")+'<br>Cash on Delivery (COD)<br>Shah Alam &amp; nearby areas only</p></div>';return '<div class="zpb1"><p class="zpl">'+label+'</p><p>'+esc2(v.n)+" · "+esc2(v.p)+"<br>"+esc2(v.a)+", "+esc2(v.z)+" "+esc2(v.c)+", "+esc2(v.s)+(v.t?"<br><i>Note: "+esc2(v.t)+"</i>":"")+'</p></div>'}
 function showReceipt(o,paid){if(!payEl)return;var k=o.k,ship=true,tot=payTotal(o),cod=o.method==="cod";
  payEl.querySelector(".zpp").innerHTML='<div class="zph"><h2>Order Receipt</h2><button type="button" class="zpx" aria-label="Close">&times;</button></div>'+
  '<p class="zrb">ZHARDÉ PARFUM</p><p class="zpn">'+idLabel(o)+' <b>'+esc2(o.no)+'</b><br>'+esc2(stamp(o))+'</p>'+
@@ -146,7 +146,7 @@ function showReceipt(o,paid){if(!payEl)return;var k=o.k,ship=true,tot=payTotal(o
  '<ul class="zpi">'+o.its.map(function(x){return"<li><span>"+esc2(x.name)+"<small>"+esc2(x.size)+" × "+x.qty+(multi(o)?" · "+esc2(x.id):"")+"</small></span><b>RM"+x.amount+"</b></li>"}).join("")+'</ul>'+
  '<div class="zpt"><p><span>Subtotal</span><span>RM'+k.sub+'</span></p>'+(k.d?'<p><span>Buy '+k.bq+' saving</span><span>−RM'+k.d+'</span></p>':'')+(cod?'':'<p><span>Shipping</span><span>'+(ship?"RM"+shipAmt(o):"To be confirmed")+'</span></p>')+'<p class="zpg"><span>'+(cod||ship?"Total":"Total (excl. shipping)")+'</span><span>RM'+tot+'</span></p></div>'+
  '<p class="zpf zpm">'+(cod?"Payment: to be arranged with ZHARDÉ on WhatsApp":"Payment method: DuitNow QR · Payee: ZHARDE PARFUM SIGNATURE")+'</p>'+
- '<p class="zpf">'+(cod?"Tap Send in WhatsApp to complete your order. ZHARDÉ will reply with the COD place and time.":"Tap Send in WhatsApp to complete your order, and attach your payment screenshot in the chat. Your order is confirmed after ZHARDÉ verifies your payment.")+'</p>'+
+ '<p class="zpf">'+(cod?"Tap Send in WhatsApp to complete your order. ZHARDÉ will reply with the COD place and time.":"Tap Send in WhatsApp to complete your order, and attach your payment screenshot in the chat. ZHARDÉ will verify your payment and reply on WhatsApp.")+'</p>'+
  '<div class="zno"><button type="button" class="zagain">Open WhatsApp</button><button type="button" class="zlater zdone">Close</button></div>';
  payEl.querySelector(".zpx").addEventListener("click",closePay);
  payEl.querySelector(".zdone").addEventListener("click",closePay);
@@ -173,11 +173,15 @@ function openModal(html,label){closePay();payEl=document.createElement("div");pa
 function sumLine(o){return o.its.length+" item"+(o.its.length>1?"s":"")+" · RM"+o.k.tot}
 function showChoose(o){openModal('<div class="zph"><h2>How would you like to receive it?</h2><button type="button" class="zpx" aria-label="Close">&times;</button></div><p class="zpn">Your order: '+sumLine(o)+'</p>'+
  '<button type="button" class="zopt zcod"><b>Cash on Delivery (COD)</b><span>Pay on delivery or in advance, as you prefer.</span><em>Shah Alam and nearby areas only</em><small>Goes straight to WhatsApp. We confirm the place and time with you.</small></button>'+
- '<button type="button" class="zopt zpostb"><b>Door Delivery</b><span>Delivered to your address by post.</span><small>Fill in your details first, then pay by DuitNow QR. Shipping is confirmed on WhatsApp.</small></button>'+
+ '<button type="button" class="zopt zpostb"><b>Door Delivery</b><span>Delivered to your address by post.</span><small>Fill in your details first, then pay by DuitNow QR. Shipping RM7 (RM16 for Sabah, Sarawak &amp; Labuan).</small></button>'+
  '<p class="zpf">COD covers Shah Alam and nearby areas only. For other areas, please choose Door Delivery.</p>','Choose delivery method');
- payEl.querySelector(".zcod").addEventListener("click",function(){o.method="cod";var b=this;withIds(o,function(){record(o,false);openWA(o,false);showReceipt(o,false)},b,function(m){var e=payEl.querySelector(".zerr");if(!e){e=document.createElement("p");e.className="zerr";e.setAttribute("role","alert");b.insertAdjacentElement("afterend",e)}e.textContent=m;e.hidden=false})});
+ payEl.querySelector(".zcod").addEventListener("click",function(){o.method="cod";showCodName(o)});
  payEl.querySelector(".zpostb").addEventListener("click",function(){o.method="post";showDetails(o)});
  payEl.querySelector(".zcod").focus()}
+function showCodName(o){openModal('<div class="zph"><h2>Cash on Delivery</h2><button type="button" class="zpx" aria-label="Close">&times;</button></div><p class="zpn">Your order: '+sumLine(o)+'</p><label class="zpl" for="zcn">Your name</label><input id="zcn" class="zcn" type="text" maxlength="60" placeholder="Your name" autocomplete="name" value="'+esc2(o.cname||"")+'"><p class="zerr" role="alert" hidden></p><button type="button" class="zopt zcodgo"><b>Send order on WhatsApp</b><span>COD amount RM'+payTotal(o)+'</span></button>','Cash on Delivery');
+ var inp=payEl.querySelector(".zcn"),er=payEl.querySelector(".zerr"),go=payEl.querySelector(".zcodgo");
+ go.addEventListener("click",function(){var n=inp.value.replace(/[\u0000-\u001f]/g," ").replace(/\s+/g," ").trim();if(n.length<2){er.textContent="Please enter your name.";er.hidden=false;inp.focus();return}o.cname=n.slice(0,60);er.hidden=true;withIds(o,function(){record(o,false);openWA(o,false);showReceipt(o,false)},go,function(m){er.textContent=m;er.hidden=false})});
+ inp.focus()}
 function showDetails(o){var cu={};try{cu=JSON.parse(localStorage.getItem("zharde_cust"))||{}}catch(e){}
  var f=function(c,t,ph,val,ac,extra){return '<input class="'+c+'" type="'+t+'" placeholder="'+ph+'" aria-label="'+ph+'" value="'+esc2(val||"")+'" autocomplete="'+ac+'"'+(extra||"")+'>'};
  openModal('<div class="zph"><h2>Delivery Details</h2><button type="button" class="zpx" aria-label="Close">&times;</button></div><p class="zpn">Door Delivery · '+sumLine(o)+'</p><div class="zc zcm">'+f("zn","text","Full name",cu.n,"name")+f("zp","tel","Phone number",cu.p,"tel")+
