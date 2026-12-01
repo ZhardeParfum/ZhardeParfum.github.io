@@ -1,43 +1,555 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zharde Parfum | ZHARDÉ Extrait de Parfum Malaysia</title><meta name="description" content="ZHARDÉ PARFUM: nine signature extrait de parfum fragrances. Elegance is not just what you wear. It's what you leave behind."><meta name="robots" content="index, follow"><link rel="canonical" href="https://zhardeparfum.github.io/index.html">
-<meta property="og:title" content="Zharde Parfum | ZHARDÉ Extrait de Parfum Malaysia"><meta property="og:description" content="ZHARDÉ PARFUM: nine signature extrait de parfum fragrances. Elegance is not just what you wear. It's what you leave behind."><meta property="og:url" content="https://zhardeparfum.github.io/index.html"><meta property="og:type" content="website"><meta name="theme-color" content="#efe3cf"><meta property="og:image" content="https://zhardeparfum.github.io/images/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
-<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="style.css?v=20261124a"><script src="cart.js?v=20261129d" defer></script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Zharde Parfum", "alternateName": ["ZHARDÉ PARFUM", "Zharde"], "url": "https://zhardeparfum.github.io/", "areaServed": "MY", "legalName": "ZHARDE PARFUM SIGNATURE", "identifier": {"@type": "PropertyValue", "propertyID": "SSM Registration No.", "value": "202603303467 (KT0625165-P)"}, "address": {"@type": "PostalAddress", "streetAddress": "No 39, Jalan Kristal 7/72, Seksyen 7", "addressLocality": "Shah Alam", "addressRegion": "Selangor", "postalCode": "40000", "addressCountry": "MY"}, "logo": "https://zhardeparfum.github.io/images/logo.png", "image": "https://zhardeparfum.github.io/images/logo.png"}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Zharde", "alternateName": ["ZHARDÉ PARFUM", "Zharde Parfum"], "url": "https://zhardeparfum.github.io/"}</script></head>
-<body class="home"><div class="stage"><header class="top"><nav class="wrap" aria-label="Main menu"><a class="logo" href="index.html" aria-label="Zhardé home"><svg class="lotus" viewBox="0 0 60 44" aria-hidden="true"><path d="M30 3C24 12 24 24 30 34C36 24 36 12 30 3Z"/><path d="M30 34C18 30 10 19 12 9C22 13 28 23 30 34Z"/><path d="M30 34C42 30 50 19 48 9C38 13 32 23 30 34Z"/><path d="M30 36C16 38 6 33 2 25C14 23 24 27 30 36Z"/><path d="M30 36C44 38 54 33 58 25C46 23 36 27 30 36Z"/></svg><span>ZHARDÉ</span></a><ul><li><a href="index.html">Home</a></li><li><a href="shop.html">Shop</a></li><li><a href="perfumes.html">Perfumes</a></li><li><a href="notes.html">Notes</a></li><li><a href="learn.html">Learn</a></li><li><a href="reviews.html">Reviews</a></li><li><a href="about.html">About</a></li><li><a href="finder.html">Finder</a></li><li><a href="faq.html">FAQ</a></li></ul><button class="cartbtn" type="button" aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Cart</span><b class="cb" hidden>0</b></button></nav></header>
-<section class="hero-copy">
-<p class="hero-label">Scent is memory<span aria-hidden="true"></span></p>
-<h1><span class="sr">Zhardé Parfum: </span>Essence of<br>Every <em>Moment</em></h1>
-<p class="hero-p">Timeless fragrances crafted to evoke emotion, leave a trace, and be unforgettable.</p>
-<div class="hero-cta"><a class="btn" href="#collection">Explore Collection <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/><path d="M14 6l6 6-6 6"/></svg></a><a class="btn out" href="#discovery">Discover Your Signature Scent</a></div>
-<div class="rate" id="home-rate"><img class="rate-img" src="images/ember.jpg" alt="" width="165" height="170"><div><p class="rate-n" id="home-rate-n" hidden></p><p class="rate-t" id="home-rate-t"><a href="reviews.html">Read customer reviews</a></p></div></div>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZHARDÉ Admin">
+<meta name="theme-color" content="#0e0d0c">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" href="/favicon.ico">
+<title>ZHARDÉ Admin · Website Orders</title>
+<style>
+:root{--bg:#0e0d0c;--card:#1a1816;--card2:#221f1c;--line:#34302b;--tx:#f3ece0;--mut:#a79e90;--gold:#c9a45c;--gold2:#e2c283;--ok:#4fae7b;--warn:#e0a63c;--bad:#e06a5f;--r:14px;box-sizing:border-box}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.brand{font-family:Georgia,"Times New Roman",serif;letter-spacing:.18em;color:var(--gold);font-size:18px}
+.wrap{max-width:780px;margin:0 auto;padding:14px 14px 90px}
+.btn{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:12px;padding:11px 16px;min-height:44px;font-weight:600}
+.btn:active{transform:scale(.98)}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1408;border-color:var(--gold)}
+.btn.ok{background:#1d3a2c;border-color:#2f6a4c;color:#bdecd0}
+.btn.bad{background:#3b1e1b;border-color:#7a3b34;color:#f3b6af}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:13px;border-radius:10px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+/* login */
+#login{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;text-align:center}
+#login form{width:100%;max-width:340px;display:flex;flex-direction:column;gap:12px;margin-top:22px}
+#login .brand{font-size:26px}
+.inp{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;min-height:46px}
+.inp:focus{outline:2px solid var(--gold);outline-offset:1px}
+.err{color:var(--bad);font-size:14px;min-height:20px}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:rgba(14,13,12,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0))}
+.top .in{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.top h1{margin:0;font-size:16px;font-weight:600;flex:1;line-height:1.2}
+.top h1 small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.sync{font-size:12px;border-radius:999px;padding:5px 10px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.sync.ok{color:var(--ok);border-color:#2f6a4c}
+.sync.fail{color:var(--bad);border-color:#7a3b34}
+.banner{background:#3b1e1b;border:1px solid #7a3b34;color:#f3b6af;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--gold2)}
+.stat span{font-size:11px;color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+@media(min-width:700px){.chips{flex-wrap:wrap;overflow:visible}}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--mut);min-height:36px}
+.chip.on{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:700}
+.chip i{font-style:normal;opacity:.75;margin-left:4px}
+/* cards */
+.list{display:flex;flex-direction:column;gap:10px}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px}
+.card:active{background:var(--card2)}
+.r1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.oid{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px;letter-spacing:.02em;word-break:break-all}
+.r2{color:var(--mut);font-size:13.5px;margin:4px 0 8px}
+.r3{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.amt{font-weight:700;font-size:17px;color:var(--gold2)}
+.date{color:var(--mut);font-size:12px;margin-top:6px}
+.tag{font-size:11.5px;font-weight:700;border-radius:7px;padding:3px 8px;border:1px solid var(--line);background:var(--card2);color:var(--mut);white-space:nowrap}
+.tag.pending{color:var(--warn);border-color:#6b5320}
+.tag.approved,.tag.good{color:var(--ok);border-color:#2f6a4c}
+.tag.rejected,.tag.attn{color:var(--bad);border-color:#7a3b34}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+/* detail */
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:780px;max-height:96vh;overflow:auto;border-radius:20px 20px 0 0;border:1px solid var(--line);padding:0 16px calc(24px + env(safe-area-inset-bottom,0))}
+@media(min-width:820px){.ov{align-items:center}.sheet{border-radius:20px;max-height:92vh}}
+.sh{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;z-index:2}
+.sh h2{margin:0;font-size:16px;color:var(--gold)}
+.x{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:10px 0}
+.sec h3{margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.idrow{display:flex;align-items:center;gap:8px;padding:4px 0;flex-wrap:wrap}
+.idrow .lbl{color:var(--mut);font-size:12px;min-width:92px}
+.idrow b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15.5px;word-break:break-all;flex:1}
+.idrow.main b{font-size:18px;color:var(--gold2)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #2b2723}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--mut)}
+.kv span:last-child{text-align:right;word-break:break-word}
+.kv.tot{font-weight:700;font-size:16px}
+.it{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #2b2723}
+.it:last-child{border-bottom:0}
+.it small{display:block;color:var(--mut);font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.row .btn{flex:1;min-width:130px}
+.note{font-size:12.5px;color:var(--mut);margin-top:8px}
+.warnbox{background:#3b2f14;border:1px solid #6b5320;color:#f1d596;border-radius:12px;padding:9px 12px;font-size:13.5px;margin-top:8px}
+.rc{display:block;width:100%;border-radius:10px;border:1px solid var(--line);background:#f7f2e8;cursor:zoom-in}
+.rcbox{min-height:80px;display:flex;align-items:center;justify-content:center;color:var(--mut);text-align:center;font-size:14px;gap:10px;flex-direction:column}
+select.inp{padding:9px 12px;min-height:42px;width:auto}
+a{color:var(--gold2)}
+/* viewer */
+#viewer{z-index:30;background:rgba(0,0,0,.92);flex-direction:column;align-items:stretch}
+#viewer .bar{display:flex;gap:8px;justify-content:center;padding:10px;padding-top:calc(10px + env(safe-area-inset-top,0));flex-wrap:wrap}
+#viewer .pane{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;text-align:center}
+#viewer img{width:100%;max-width:none;background:#f7f2e8}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:var(--card2);border:1px solid var(--gold);color:var(--tx);padding:10px 16px;border-radius:12px;z-index:50;font-size:14px;max-width:90vw;text-align:center}
+.spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.tabs{display:flex;gap:6px;max-width:780px;margin:8px auto 0}
+.tab{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px 12px 0 0;padding:9px 6px;min-height:42px;color:var(--mut);font-weight:600;font-size:14px}
+.tab.on{background:var(--bg);color:var(--gold2);border-color:var(--gold);border-bottom-color:var(--bg)}
+.who{font-size:12px;color:var(--mut);white-space:nowrap}
+.who b{color:var(--gold2);font-weight:600}
+.chk{display:flex;align-items:center;gap:10px;text-align:left;color:var(--mut);font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--gold)}
+.top .in{flex-wrap:wrap}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 4px}
+.hd h2{margin:0;font-size:17px}
+.stock3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}
+.sk{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
+.sk b{display:block;font-size:20px}
+.sk span{font-size:11px;color:var(--mut)}
+.sk.low b{color:var(--warn)}.sk.zero b{color:var(--bad)}
+.lg{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #2b2723;font-size:13px}
+.lg:last-child{border-bottom:0}
+.lg small{display:block;color:var(--mut)}
+.pos{color:var(--ok);font-weight:700}.neg{color:var(--bad);font-weight:700}
+.frow{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.frow .inp{flex:1;min-width:110px}
+.lbl2{display:block;margin:10px 0 4px;color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.rm{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--bad);font-size:18px}
+.hint{font-size:12.5px;color:var(--mut)}
+textarea.inp{min-height:64px;resize:vertical}
+@media(max-width:380px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<section id="login" hidden>
+  <div class="brand">ZHARDÉ</div>
+  <div style="color:var(--mut);margin-top:6px">Admin · Website Orders</div>
+  <form id="lform" autocomplete="on">
+    <input class="inp" id="uname" type="text" placeholder="Your name" autocomplete="username" autocapitalize="words" required>
+    <input class="inp" id="pass" type="password" placeholder="Password" autocomplete="current-password" autocapitalize="off" required>
+    <label class="chk"><input type="checkbox" id="remember" checked> Remember me on this device</label>
+    <div class="err" id="lerr" role="alert"></div>
+    <button class="btn gold" id="lbtn" type="submit">Sign in</button>
+  </form>
 </section>
-<div class="hero-art" role="img" aria-label="Zhardé Ember Extrait de Parfum on a stone plinth with amber crystals"></div>
+
+<section id="app" hidden>
+  <div class="top"><div class="in">
+    <h1><span class="brand" style="font-size:15px">ZHARDÉ</span><small id="subt">Website Orders</small></h1>
+    <span class="who" id="who"></span>
+    <button class="sync" id="sync" type="button" aria-live="polite">Syncing…</button>
+    <button class="btn sm" id="refresh" type="button" aria-label="Refresh">↻ Refresh</button>
+    <button class="btn sm" id="logout" type="button">Sign out</button>
+  </div>
+  <div class="tabs" id="tabs" role="tablist">
+    <button class="tab on" data-tab="orders" type="button">Orders</button>
+    <button class="tab" data-tab="sales" type="button">Sales</button>
+    <button class="tab" data-tab="inv" type="button">Inventory</button>
+  </div></div>
+  <div class="wrap">
+    <div class="banner" id="banner" hidden><span id="bmsg"></span><button class="btn sm" id="bretry" type="button">Retry</button></div>
+    <div id="vOrders">
+      <div class="stats" id="stats"></div>
+      <input class="inp" id="q" type="search" placeholder="Search order ID, name, phone or variant" autocomplete="off">
+      <div class="chips" id="chips" role="tablist"></div>
+      <div class="list" id="list"></div>
+    </div>
+    <div id="vSales" hidden>
+      <div class="stats" id="sstats"></div>
+      <div class="hd"><h2>Sales</h2><button class="btn gold sm" id="newsale" type="button">+ New sale</button></div>
+      <input class="inp" id="sq" type="search" placeholder="Search sale no., customer or variant" autocomplete="off">
+      <div class="chips" id="schips"></div>
+      <div class="list" id="slist"></div>
+    </div>
+    <div id="vInv" hidden>
+      <div class="hd"><h2>Inventory</h2><span class="hint" id="invhint"></span></div>
+      <div class="list" id="ilist"></div>
+      <div class="sec" style="margin-top:14px"><h3>Stock log (latest 80)</h3><div id="ilog"></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="ov" id="detail" hidden><div class="sheet" id="sheet"></div></div>
+<div class="ov" id="viewer" hidden>
+  <div class="bar">
+    <button class="btn sm" data-z="out" type="button">− Zoom</button>
+    <button class="btn sm" data-z="in" type="button">+ Zoom</button>
+    <button class="btn sm" data-z="reset" type="button">Fit</button>
+    <button class="btn sm" data-z="dl" type="button">Download image</button>
+    <button class="btn sm gold" data-z="close" type="button">Close</button>
+  </div>
+  <div class="pane" id="pane"><img id="vimg" alt="Receipt"></div>
 </div>
-<main><section class="heroes wrap" aria-label="Hero fragrances"><article class="hc"><a class="hcp" href="perfumes.html#ember"><img src="images/ember.jpg" alt="Zharde Ember Extrait de Parfum" loading="lazy"></a><h3>Zharde Ember</h3><p>Cool lavender and mint ignite into vanilla and benzoin, resting on honey, tonka bean and tobacco.</p><div class="hb"><a class="btn out" href="perfumes.html#ember">Discover</a><a class="btn" href="shop.html#ember">Shop Now</a></div></article><article class="hc"><a class="hcp" href="perfumes.html#dulcette"><img src="images/dulcette.jpg" alt="Zharde Dulcette Extrait de Parfum" loading="lazy"></a><h3>Zharde Dulcette</h3><p>Wild berries and mandarin open over gardenia and jasmine, wrapped in vanilla, caramel and sandalwood.</p><div class="hb"><a class="btn out" href="perfumes.html#dulcette">Discover</a><a class="btn" href="shop.html#dulcette">Shop Now</a></div></article><article class="hc"><a class="hcp" href="perfumes.html#solace"><img src="images/solace.jpg" alt="Zharde Solace Extrait de Parfum" loading="lazy"></a><h3>Zharde Solace</h3><p>Bright bergamot, mandarin and blackcurrant open over green tea, settling into soft sandalwood and clean musk.</p><div class="hb"><a class="btn out" href="perfumes.html#solace">Discover</a><a class="btn" href="shop.html#solace">Shop Now</a></div></article></section>
-<section class="pillars wrap" aria-label="Why ZHARDÉ"><div><h3>Extrait de Parfum</h3><p>Every fragrance is an extrait de parfum.</p></div><div><h3>Distinctive Fragrance Collection</h3><p>Nine signatures, each with its own character.</p></div><div><h3>Crafted for Every Occasion</h3><p>From quiet mornings to special evenings.</p></div></section>
-<section class="range wrap" id="collection"><div class="range-head"><h2>The collection</h2><a class="more" href="shop.html">Shop all nine</a></div>
-<div class="gal"><a href="perfumes.html#ember" style="--accent:#e0662a"><div class="pic"><i class="bg" style="background-image:url(images/ember.jpg)"></i><svg class="bottle" viewBox="0 0 200 320" aria-hidden="true"><rect x="80" y="10" width="40" height="46" rx="4" fill="#e0662a"/><rect x="90" y="56" width="20" height="22" fill="#e0662a" opacity=".7"/><rect x="30" y="78" width="140" height="230" rx="18" fill="#22402f" stroke="#e0662a" stroke-width="3"/><rect x="46" y="96" width="14" height="190" rx="7" fill="#fff" opacity=".12"/><rect x="62" y="170" width="80" height="70" fill="none" stroke="#e0662a" stroke-width="1.5"/><text x="102" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#edf0ea">Zhardé</text><text x="102" y="228" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#e0662a">Ember</text></svg><img src="images/ember.jpg" alt="Zharde Ember Extrait de Parfum" loading="lazy" onerror="this.remove()"></div><span>Ember</span></a><a href="perfumes.html#solace" style="--accent:#9a9488"><div class="pic"><i class="bg" style="background-image:url(images/solace.jpg)"></i><svg class="bottle" viewBox="0 0 200 320" aria-hidden="true"><rect x="80" y="10" width="40" height="46" rx="4" fill="#9a9488"/><rect x="90" y="56" width="20" height="22" fill="#9a9488" opacity=".7"/><rect x="30" y="78" width="140" height="230" rx="18" fill="#22402f" stroke="#9a9488" stroke-width="3"/><rect x="46" y="96" width="14" height="190" rx="7" fill="#fff" opacity=".12"/><rect x="62" y="170" width="80" height="70" fill="none" stroke="#9a9488" stroke-width="1.5"/><text x="102" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#edf0ea">Zhardé</text><text x="102" y="228" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#9a9488">Solace</text></svg><img src="images/solace.jpg" alt="Zharde Solace Extrait de Parfum" loading="lazy" onerror="this.remove()"></div><span>Solace</span></a><a href="perfumes.html#azure" style="--accent:#4a8fd0"><div class="pic"><i class="bg" style="background-image:url(images/azure.jpg)"></i><svg class="bottle" viewBox="0 0 200 320" aria-hidden="true"><rect x="80" y="10" width="40" height="46" rx="4" fill="#4a8fd0"/><rect x="90" y="56" width="20" height="22" fill="#4a8fd0" opacity=".7"/><rect x="30" y="78" width="140" height="230" rx="18" fill="#22402f" stroke="#4a8fd0" stroke-width="3"/><rect x="46" y="96" width="14" height="190" rx="7" fill="#fff" opacity=".12"/><rect x="62" y="170" width="80" height="70" fill="none" stroke="#4a8fd0" stroke-width="1.5"/><text x="102" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#edf0ea">Zhardé</text><text x="102" y="228" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#4a8fd0">Azure</text></svg><img src="images/azure.jpg" alt="Zharde Azure Extrait de Parfum" loading="lazy" onerror="this.remove()"></div><span>Azure</span></a><a href="perfumes.html#sovereign" style="--accent:#b8743a"><div class="pic"><i class="bg" style="background-image:url(images/sovereign.jpg)"></i><svg class="bottle" viewBox="0 0 200 320" aria-hidden="true"><rect x="80" y="10" width="40" height="46" rx="4" fill="#b8743a"/><rect x="90" y="56" width="20" height="22" fill="#b8743a" opacity=".7"/><rect x="30" y="78" width="140" height="230" rx="18" fill="#22402f" stroke="#b8743a" stroke-width="3"/><rect x="46" y="96" width="14" height="190" rx="7" fill="#fff" opacity=".12"/><rect x="62" y="170" width="80" height="70" fill="none" stroke="#b8743a" stroke-width="1.5"/><text x="102" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#edf0ea">Zhardé</text><text x="102" y="228" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#b8743a">Sovereign</text></svg><img src="images/sovereign.jpg" alt="Zharde Sovereign Extrait de Parfum" loading="lazy" onerror="this.remove()"></div><span>Sovereign</span></a><a href="perfumes.html#bombshell" style="--accent:#c2457d"><div class="pic"><i class="bg" style="background-image:url(images/bombshell.jpg)"></i><svg class="bottle" viewBox="0 0 200 320" aria-hidden="true"><rect x="80" y="10" width="40" height="46" rx="4" fill="#c2457d"/><rect x="90" y="56" width="20" height="22" fill="#c2457d" opacity=".7"/><rect x="30" y="78" width="140" height="230" rx="18" fill="#22402f" stroke="#c2457d" stroke-width="3"/><rect x="46" y="96" width="14" height="190" rx="7" fill="#fff" opacity=".12"/><rect x="62" y="170" width="80" height="70" fill="none" stroke="#c2457d" stroke-width="1.5"/><text x="102" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#edf0ea">Zhardé</text><text x="102" y="228" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#c2457d">Bombshell</text></svg><img src="images/bombshell.jpg" alt="Zharde Bombshell Extrait de Parfum" loading="lazy" onerror="this.remove()"></div><span>Bombshell</span></a><a href="perfumes.html#dulcette" style="--accent:#c96b88"><div class="pic"><i class="bg" style="background-image:url(images/dulcette.jpg)"></i><svg class="bottle" viewBox="0 0 200 320" aria-hidden="true"><rect x="80" y="10" width="40" height="46" rx="4" fill="#c96b88"/><rect x="90" y="56" width="20" height="22" fill="#c96b88" opacity=".7"/><rect x="30" y="78" width="140" height="230" rx="18" fill="#22402f" stroke="#c96b88" stroke-width="3"/><rect x="46" y="96" width="14" height="190" rx="7" fill="#fff" opacity=".12"/><rect x="62" y="170" width="80" height="70" fill="none" stroke="#c96b88" stroke-width="1.5"/><text x="102" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#edf0ea">Zhardé</text><text x="102" y="228" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#c96b88">Dulcette</text></svg><img src="images/dulcette.jpg" alt="Zharde Dulcette Extrait de Parfum" loading="lazy" onerror="this.remove()"></div><span>Dulcette</span></a><a href="perfumes.html#elysian" style="--accent:#b08a4a"><div class="pic"><i class="bg" style="background-image:url(images/elysian.jpg)"></i><svg class="bottle" viewBox="0 0 200 320" aria-hidden="true"><rect x="80" y="10" width="40" height="46" rx="4" fill="#b08a4a"/><rect x="90" y="56" width="20" height="22" fill="#b08a4a" opacity=".7"/><rect x="30" y="78" width="140" height="230" rx="18" fill="#22402f" stroke="#b08a4a" stroke-width="3"/><rect x="46" y="96" width="14" height="190" rx="7" fill="#fff" opacity=".12"/><rect x="62" y="170" width="80" height="70" fill="none" stroke="#b08a4a" stroke-width="1.5"/><text x="102" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#edf0ea">Zhardé</text><text x="102" y="228" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#b08a4a">Elysian</text></svg><img src="images/elysian.jpg" alt="Zharde Elysian Extrait de Parfum" loading="lazy" onerror="this.remove()"></div><span>Elysian</span></a><a href="perfumes.html#florea" style="--accent:#d0405a"><div class="pic"><i class="bg" style="background-image:url(images/florea.jpg)"></i><svg class="bottle" viewBox="0 0 200 320" aria-hidden="true"><rect x="80" y="10" width="40" height="46" rx="4" fill="#d0405a"/><rect x="90" y="56" width="20" height="22" fill="#d0405a" opacity=".7"/><rect x="30" y="78" width="140" height="230" rx="18" fill="#22402f" stroke="#d0405a" stroke-width="3"/><rect x="46" y="96" width="14" height="190" rx="7" fill="#fff" opacity=".12"/><rect x="62" y="170" width="80" height="70" fill="none" stroke="#d0405a" stroke-width="1.5"/><text x="102" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#edf0ea">Zhardé</text><text x="102" y="228" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#d0405a">Florea</text></svg><img src="images/florea.jpg" alt="Zharde Florea Extrait de Parfum" loading="lazy" onerror="this.remove()"></div><span>Florea</span></a><a href="perfumes.html#baccarat" style="--accent:#8e2b30"><div class="pic"><i class="bg" style="background-image:url(images/baccarat.jpg)"></i><svg class="bottle" viewBox="0 0 200 320" aria-hidden="true"><rect x="80" y="10" width="40" height="46" rx="4" fill="#8e2b30"/><rect x="90" y="56" width="20" height="22" fill="#8e2b30" opacity=".7"/><rect x="30" y="78" width="140" height="230" rx="18" fill="#22402f" stroke="#8e2b30" stroke-width="3"/><rect x="46" y="96" width="14" height="190" rx="7" fill="#fff" opacity=".12"/><rect x="62" y="170" width="80" height="70" fill="none" stroke="#8e2b30" stroke-width="1.5"/><text x="102" y="210" text-anchor="middle" font-family="Georgia,serif" font-size="16" fill="#edf0ea">Zhardé</text><text x="102" y="228" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="#8e2b30">Baccarat</text></svg><img src="images/baccarat.jpg" alt="Zharde Baccarat Extrait de Parfum" loading="lazy" onerror="this.remove()"></div><span>Baccarat</span></a><a class="allcard" href="shop.html"><span>Shop the full range</span></a></div></section>
-<section class="wrap bsec"><div class="band"><div><h2>Find Your Signature Scent</h2><p>Answer five quick questions and get up to three fragrance suggestions.</p></div><a class="btn" href="finder.html">Take the Finder quiz</a></div></section>
-<section class="wrap bsec" id="featured"><div class="range-head"><h2>Featured Fragrances</h2><a class="more" href="shop.html">See all sizes</a></div><div class="bsgrid"><div class="bscard"><a href="perfumes.html#ember"><div class="pic"><i class="bg" style="background-image:url(images/ember.jpg)"></i><img src="images/ember.jpg" alt="Zharde Ember Extrait de Parfum" loading="lazy"></div><span class="bn">Ember</span></a><p class="fd">A golden warmth that lingers</p><button type="button" class="btn out zadd" data-slug="ember" data-size="30ml">Add 30ml · RM35</button></div><div class="bscard"><a href="perfumes.html#dulcette"><div class="pic"><i class="bg" style="background-image:url(images/dulcette.jpg)"></i><img src="images/dulcette.jpg" alt="Zharde Dulcette Extrait de Parfum" loading="lazy"></div><span class="bn">Dulcette</span></a><p class="fd">A sweet embrace of elegance</p><button type="button" class="btn out zadd" data-slug="dulcette" data-size="30ml">Add 30ml · RM35</button></div><div class="bscard"><a href="perfumes.html#solace"><div class="pic"><i class="bg" style="background-image:url(images/solace.jpg)"></i><img src="images/solace.jpg" alt="Zharde Solace Extrait de Parfum" loading="lazy"></div><span class="bn">Solace</span></a><p class="fd">Calm, clean and crystal clear</p><button type="button" class="btn out zadd" data-slug="solace" data-size="30ml">Add 30ml · RM35</button></div></div></section>
-<section class="wrap bsec offers" id="discovery"><div class="range-head"><h2>Offers and Sets</h2></div><div class="ogrid">
-<div class="oc feat"><p class="ot">Recommended</p><h3>Discovery Set</h3><p>Try all nine scents in 10ml before choosing a full bottle. RM89 instead of RM108.</p><button type="button" class="btn zadd" data-slug="discovery" data-size="Set">Add to cart · RM89</button></div>
-<div class="oc promo2"><p class="ot">Bundle</p><h3>Buy 2 or 3, Get Special Price</h3><p class="ps">Special prices for these combinations apply automatically in your cart. 2 × 30ml stays at the regular RM70.</p><ul class="pt"><li><span class="bq">30ml + 100ml</span><s>RM135</s><b>RM125</b><em>Save RM10</em></li><li><span class="bq">3 × 30ml</span><s>RM105</s><b>RM100</b><em>Save RM5</em></li><li><span class="bq">2 × 100ml</span><s>RM200</s><b>RM190</b><em>Save RM10</em></li><li><span class="bq">3 × 100ml</span><s>RM300</s><b>RM275</b><em>Save RM25</em></li></ul><a class="btn" href="shop.html">Choose your bottles</a></div>
-</div></section>
-<section class="wrap bsec diff"><h2>The ZHARDÉ Difference</h2><p class="signsub" style="text-align:left;margin:0 0 1.4rem">ZHARDÉ is a Malaysian fragrance house built on one idea: a perfume should feel personal and be remembered.</p><ul class="why"><li><b>Extrait de Parfum</b>Every fragrance in the collection is an extrait de parfum.</li><li><b>Nine distinct fragrances</b>Each with its own character, from fresh to warm.</li><li><b>Try before you commit</b>The Discovery Set lets you test all nine scents in 10ml.</li></ul></section>
-<section class="sign wrap"><h2 class="sr">The Art of Fragrance</h2><p>The Art of Leaving an Impression.</p><p class="signsub">Each scent opens bright, settles into a rich heart and rests on a warm base. Explore the notes behind every fragrance.</p><a class="more" href="notes.html">Explore the notes</a></section>
-<section class="wrap bsec hfaq"><h2>Quick Answers</h2><div class="faq"><details><summary>What is the difference between 10ml, 30ml and 100ml?</summary><p>10ml lets you try a scent, 30ml suits regular use, and 100ml is the full-size bottle.</p></details><details><summary>How do I choose a fragrance?</summary><p>Take the Finder quiz, or try the Discovery Set with all nine scents in 10ml.</p></details><details><summary>How do I order?</summary><p>Add items to your cart, tap Check out and choose COD (Shah Alam and nearby) or Door Delivery. Your order then opens in WhatsApp.</p></details><details><summary>How do I contact ZHARDÉ?</summary><p>Chat with us on WhatsApp, or message us on TikTok and Instagram.</p></details></div><a class="more" href="faq.html">See all FAQs</a></section>
-<section class="wrap bsec igs"><h2>Follow ZHARDÉ</h2><p class="signsub">New launches, scent notes and behind-the-scenes.</p><div class="socs"><a class="btn out soc" href="https://www.instagram.com/zharde2/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg>Instagram</a><a class="btn out soc" href="https://www.tiktok.com/@zharde.parfum" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.3 2.3 1.7 3.9 4 4.1v3.2c-1.5 0-2.9-.4-4-1.2v6.3a6 6 0 1 1-6-6c.3 0 .6 0 .9.1v3.3a2.8 2.8 0 1 0 1.9 2.6V3h3.2z"/></svg>TikTok</a></div></section></main><footer><div class="wrap"><p class="fsoc"><a href="https://www.tiktok.com/@zharde.parfum" target="_blank" rel="noopener">TikTok</a><a href="https://www.instagram.com/zharde2/" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/601137267911" target="_blank" rel="noopener">WhatsApp</a></p><p>© 2026 ZHARDÉ PARFUM. All rights reserved.</p><p class="regline">ZHARDE PARFUM SIGNATURE &middot; SSM No. 202603303467 (KT0625165-P) &middot; <a href="about.html#ssm">Business registration</a></p></div></footer>
-<script>document.addEventListener("click",function(e){var b=e.target.closest(".zadd");if(b&&window.ZCart)ZCart.add(b.dataset.slug,b.dataset.size,1)})</script>
-<script src="reviews-config.js"></script>
-<script>(function(){var u=String(window.ZHARDE_REVIEWS_URL||"").trim(),box=document.getElementById("home-rate");if(!u||!box||!window.fetch)return;
-var names=["Ember","Solace","Azure","Sovereign","Bombshell","Dulcette","Elysian","Florea","Baccarat"];
-fetch(u,{method:"GET",redirect:"follow"}).then(function(r){return r.json()}).then(function(j){
-if(!j||!j.ok||!Array.isArray(j.reviews))return;var n=0,sum=0,rv=0;
-j.reviews.forEach(function(r){if(!r||!Array.isArray(r.items))return;var hit=false;
-r.items.forEach(function(i){var o=Math.round(Number(i&&i.overall));if(i&&names.indexOf(i.variant)>-1&&o>=1&&o<=5){n++;sum+=o;hit=true}});if(hit)rv++});
-if(!n)return;var a=document.getElementById("home-rate-n"),t=document.getElementById("home-rate-t");
-a.textContent=(Math.round(sum/n*10)/10).toFixed(1)+"/5";a.hidden=false;
-t.textContent="From "+rv+(rv===1?" customer review. ":" customer reviews. ");var l=document.createElement("a");l.href="reviews.html";l.textContent="Read them";t.appendChild(l)}).catch(function(){})})();</script>
-</body></html>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var API="https://script.google.com/macros/s/AKfycbx_zZLA8Zy_O8R1Cxwsn0_M2iAO6WmzMWtolSe2AQUWHdNjINC9gQSHN8Kgn02oloa3Pw/exec";
+var TKEY="zh_admin_token", NKEY="zh_admin_name", POLL=45000;
+var PAY=["Pending","Pending Collection","Paid","Collected"];
+var METHODS=["DuitNow QR","Cash","Bank Transfer","COD"];
+var FILTERS=[["all","All Orders"],["pending","Pending Review"],["approved","Approved"],["rejected","Rejected"],["cancelled","Cancelled"],["attn","Needs Attention"],["post","POST Orders"],["cod","COD Orders"]];
+var SFILTERS=[["all","All"],["website","Website"],["manual","Manual"],["unpaid","Unpaid"],["cancelled","Cancelled"]];
+var PRICES={"10":12,"30":35,"100":100}, SETP=89, BUNDLES={"3,0":5,"0,2":10,"0,3":25,"1,1":10};
+var S={orders:[],sales:[],inv:null,tab:"orders",filter:"all",q:"",sf:"all",sq:"",last:null,err:"",busy:false,open:null,openSale:null,receipts:{},timer:null,zoom:1,viewing:null,msg:"",dirty:{sales:true,inv:true},name:""};
+var $=function(id){return document.getElementById(id)};
+
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(n){n=Number(n)||0;return "RM"+(Math.round(n*100)/100)}
+function sizeTxt(s){return /^\d+$/.test(String(s))?s+"ml":String(s)}
+function myTime(){return new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Kuala_Lumpur"})}
+function myDate(){return new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kuala_Lumpur"})}
+function toast(m,long){var t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){t.hidden=true},long?6000:2600)}
+function rid(){var a="";try{var u=new Uint8Array(12);crypto.getRandomValues(u);for(var i=0;i<u.length;i++)a+=(u[i]<16?"0":"")+u[i].toString(16)}catch(e){a=(Date.now().toString(16)+Math.random().toString(16).slice(2)+"0000000000000000").slice(0,24)}return "rq-"+a}
+
+/* ---------- session (token + name). "Remember me" = localStorage, otherwise this tab only ---------- */
+function store(){try{return localStorage.getItem(TKEY)?localStorage:(sessionStorage.getItem(TKEY)?sessionStorage:null)}catch(e){return null}}
+function token(){var s=store();return s?s.getItem(TKEY)||"":""}
+function savedName(){var s=store();return s?s.getItem(NKEY)||"":""}
+function setSession(t,n,remember){try{localStorage.removeItem(TKEY);localStorage.removeItem(NKEY);sessionStorage.removeItem(TKEY);sessionStorage.removeItem(NKEY);if(t){var s=remember?localStorage:sessionStorage;s.setItem(TKEY,t);s.setItem(NKEY,n||"")}}catch(e){}}
+function api(body){
+  return fetch(API,{method:"POST",body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(r){
+    if(r&&r.error==="AUTH"){signOut("Session ended. Please sign in again.",true);throw new Error("AUTH")}
+    if(!r||!r.ok)throw new Error((r&&r.error)||"Request failed");
+    return r;
+  });
+}
+
+/* ---------- login ---------- */
+function showLogin(msg){$("app").hidden=true;$("login").hidden=false;$("lerr").textContent=msg||"";$("pass").value=""}
+function signOut(msg,noCall){
+  var t=token();if(t&&!noCall){try{fetch(API,{method:"POST",body:JSON.stringify({action:"logout",token:t})}).catch(function(){})}catch(e){}}
+  setSession("");clearInterval(S.timer);S.timer=null;S.orders=[];S.sales=[];S.inv=null;S.receipts={};S.open=null;S.openSale=null;S.name="";closeDetail();closeForm();showLogin(msg||"");
+}
+$("lform").addEventListener("submit",function(e){
+  e.preventDefault();var b=$("lbtn");b.disabled=true;b.textContent="Signing in…";$("lerr").textContent="";
+  var remember=$("remember").checked;
+  fetch(API,{method:"POST",body:JSON.stringify({action:"login",name:$("uname").value.trim(),password:$("pass").value,remember:remember})}).then(function(r){return r.json()}).then(function(r){
+    if(!r||!r.ok)throw new Error((r&&r.error)||"Sign in failed");
+    setSession(r.token,r.name,remember);start();
+  }).catch(function(er){$("lerr").textContent=er.message==="Failed to fetch"?"No connection. Please try again.":er.message}).then(function(){b.disabled=false;b.textContent="Sign in"});
+});
+$("logout").addEventListener("click",function(){signOut("")});
+
+/* ---------- tabs + sync ---------- */
+function start(){
+  S.name=savedName();$("who").innerHTML=S.name?'Signed in: <b>'+esc(S.name)+'</b>':"";
+  $("login").hidden=true;$("app").hidden=false;S.filter="all";S.q="";$("q").value="";S.tab="orders";S.dirty={sales:true,inv:true};showTab("orders");
+  sync(false);clearInterval(S.timer);S.timer=setInterval(function(){if(document.visibilityState!=="hidden")sync(true)},POLL);
+}
+function showTab(t){
+  S.tab=t;["orders","sales","inv"].forEach(function(k){var id=k==="orders"?"vOrders":k==="sales"?"vSales":"vInv";$(id).hidden=k!==t});
+  document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
+  $("subt").textContent=t==="orders"?"Website Orders":t==="sales"?"Sales":"Inventory";
+  if(t==="sales"){renderSales();if(S.dirty.sales)loadSales()}
+  if(t==="inv"){renderInv();if(S.dirty.inv)loadInv()}
+}
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(b)showTab(b.getAttribute("data-tab"))});
+function setSync(t,c){var b=$("sync");b.textContent=t;b.className="sync "+c}
+function paintSync(){if(S.err){setSync("Sync failed · tap to retry","fail")}else if(S.last){setSync("Synced "+S.last,"ok")}}
+function fail(e){if(e.message==="AUTH")return;S.err=e.message==="Failed to fetch"?"No connection to the server.":e.message}
+function sync(silent){
+  if(S.busy)return Promise.resolve();S.busy=true;
+  if(!silent||!S.last)setSync("Syncing…","");
+  var jobs=[api({action:"orders",token:token()}).then(function(r){S.orders=r.orders||[];if(S.open)renderLive()})];
+  if(S.tab==="sales")jobs.push(api({action:"sales",token:token()}).then(function(r){S.sales=r.sales||[];S.dirty.sales=false}));
+  if(S.tab==="inv")jobs.push(api({action:"inventory",token:token()}).then(function(r){S.inv=r;S.dirty.inv=false}));
+  return Promise.all(jobs).then(function(){S.last=myTime();S.err=""}).catch(fail).then(function(){S.busy=false;renderAll();paintSync()});
+}
+function loadSales(){return api({action:"sales",token:token()}).then(function(r){S.sales=r.sales||[];S.dirty.sales=false;renderSales()}).catch(function(e){fail(e);renderAll();paintSync()})}
+function loadInv(){return api({action:"inventory",token:token()}).then(function(r){S.inv=r;S.dirty.inv=false;renderInv()}).catch(function(e){fail(e);renderAll();paintSync()})}
+function renderAll(){render();if(S.tab==="sales")renderSales();if(S.tab==="inv")renderInv()}
+$("sync").addEventListener("click",function(){sync(false)});
+$("refresh").addEventListener("click",function(){S.dirty={sales:true,inv:true};sync(false).then(function(){if(!S.err)toast("Updated")})});
+$("bretry").addEventListener("click",function(){sync(false)});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&token()&&!$("app").hidden)sync(true)});
+function banner(){var b=$("banner");if(S.err){b.hidden=false;$("bmsg").textContent="Sync failed: "+S.err+" Showing the last data received."}else b.hidden=true}
+
+/* ---------- ORDERS list ---------- */
+function attn(o){return o.review!=="Cancelled"&&((o.check&&o.check!=="OK")||!o.hasReceipt)}
+function matchF(o,f){return f==="all"||(f==="pending"&&o.review==="Pending Review")||(f==="approved"&&o.review==="Approved")||(f==="rejected"&&o.review==="Rejected")||(f==="cancelled"&&o.review==="Cancelled")||(f==="attn"&&attn(o))||(f==="post"&&o.type==="POST")||(f==="cod"&&o.type==="COD")}
+function norm(t){return String(t).toLowerCase().replace(/[\s\-]/g,"")}
+function hay(o){return norm([o.master,o.orderNo,o.name,o.phone,o.postcode].concat(o.items.map(function(i){return i.id+" "+i.variant+" "+sizeTxt(i.size)})).join(" "))}
+function cls(r){return r==="Pending Review"?"pending":r==="Approved"?"approved":(r==="Rejected"||r==="Cancelled")?"rejected":""}
+function payCls(p){return p==="Paid"||p==="Collected"?"good":"pending"}
+function render(){
+  var all=S.orders,cnt=function(r){return all.filter(function(o){return o.review===r}).length};
+  $("stats").innerHTML=[["Pending",cnt("Pending Review")],["Approved",cnt("Approved")],["Rejected",cnt("Rejected")],["Attention",all.filter(attn).length]].map(function(s){return '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>'}).join("");
+  $("chips").innerHTML=FILTERS.map(function(f){var n=all.filter(function(o){return matchF(o,f[0])}).length;return '<button class="chip'+(S.filter===f[0]?" on":"")+'" data-f="'+f[0]+'" type="button">'+esc(f[1])+'<i>'+n+'</i></button>'}).join("");
+  banner();
+  var q=norm(S.q),rows=all.filter(function(o){return matchF(o,S.filter)&&(!q||hay(o).indexOf(q)>=0)});
+  $("list").innerHTML=rows.length?rows.map(card).join(""):'<div class="empty">'+(all.length?"No orders match.":(S.last?"No website orders yet.":"Loading…"))+'</div>';
+  paintSync();
+}
+function card(o){
+  var its=o.items.map(function(i){return esc(i.variant)+" "+esc(sizeTxt(i.size))+" ×"+i.qty}).join(", ")||"—";
+  return '<button class="card" type="button" data-m="'+esc(o.master)+'"><div class="r1"><b class="oid">'+esc(o.orderNo)+'</b><span class="tag">'+esc(o.type)+'</span></div>'
+   +'<div class="r2">'+(o.name?esc(o.name):"—")+" · "+its+'</div><div class="r3"><span class="amt">'+money(o.total)+'</span><span class="badges"><span class="tag '+cls(o.review)+'">'+esc(o.review)+'</span><span class="tag '+payCls(o.payment)+'">'+esc(o.payment)+'</span>'+(attn(o)?'<span class="tag attn">Needs attention</span>':'')+'</span></div><div class="date">'+esc(o.date)+(o.by&&o.review!=="Pending Review"?" · "+esc(o.review.toLowerCase())+" by "+esc(o.by):"")+'</div></button>';
+}
+$("chips").addEventListener("click",function(e){var b=e.target.closest("[data-f]");if(!b)return;S.filter=b.getAttribute("data-f");render()});
+$("q").addEventListener("input",function(){S.q=this.value;render()});
+$("list").addEventListener("click",function(e){var c=e.target.closest("[data-m]");if(c)openDetail(c.getAttribute("data-m"))});
+
+/* ---------- ORDER detail ---------- */
+function byM(m){for(var i=0;i<S.orders.length;i++)if(S.orders[i].master===m)return S.orders[i];return null}
+function waLink(p){var d=String(p||"").replace(/\D/g,"");if(!d)return"";if(d.indexOf("0")===0)d="6"+d;return"https://wa.me/"+d}
+function openDetail(m){
+  var o=byM(m);if(!o)return;S.open=m;S.msg="";var multi=o.items.length>1,cod=o.type==="COD";
+  var ids=multi?'<div class="idrow main"><span class="lbl">Master Order ID</span><b>'+esc(o.master)+'</b><button class="btn sm" data-copy="'+esc(o.master)+'" type="button">Copy</button></div>'
+     +o.items.map(function(i){return '<div class="idrow"><span class="lbl">'+esc(i.variant)+" "+esc(sizeTxt(i.size))+'</span><b>'+esc(i.id)+'</b><button class="btn sm" data-copy="'+esc(i.id)+'" type="button">Copy</button></div>'}).join("")
+     :'<div class="idrow main"><span class="lbl">Order ID</span><b>'+esc(o.orderNo)+'</b><button class="btn sm" data-copy="'+esc(o.orderNo)+'" type="button">Copy</button></div><div class="idrow"><span class="lbl">Master ID</span><b style="font-size:13px;color:var(--mut)">'+esc(o.master)+'</b></div>';
+  var cust=cod?'<div class="kv"><span>Customer</span><span>'+esc(o.name||"COD Customer")+'</span></div><div class="kv"><span>Order type</span><span>COD · Shah Alam &amp; nearby</span></div>'
+     :'<div class="kv"><span>Name</span><span>'+esc(o.name)+'</span></div><div class="kv"><span>Phone</span><span>'+(waLink(o.phone)?'<a href="'+esc(waLink(o.phone))+'" target="_blank" rel="noopener">'+esc(o.phone)+'</a>':esc(o.phone))+'</span></div><div class="kv"><span>Address</span><span>'+esc([o.address,o.postcode+" "+o.city,o.state].filter(function(x){return String(x).trim()}).join(", "))+'</span></div>';
+  var items=o.items.map(function(i){return '<div class="it"><span>'+esc(i.variant)+" "+esc(sizeTxt(i.size))+" × "+i.qty+'<small>'+esc(i.id)+" · "+esc(i.code)+" · "+money(i.unit)+' each</small></span><b>'+money(i.total)+'</b></div>'}).join("");
+  $("sheet").innerHTML='<div class="sh"><h2>Order details</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div>'
+   +'<div class="sec">'+ids+'</div><div id="dlive"></div>'
+   +'<div class="sec"><h3>'+(cod?"Customer":"Customer &amp; delivery")+'</h3>'+cust+'</div>'
+   +'<div class="sec"><h3>Items</h3>'+items+'<div class="kv"><span>Subtotal</span><span>'+money(o.subtotal)+'</span></div>'+(o.discount?'<div class="kv"><span>Bundle discount</span><span>−'+money(o.discount)+'</span></div>':'')+(cod?'':'<div class="kv"><span>Shipping</span><span>'+money(o.shipping)+'</span></div>')+'<div class="kv tot"><span>'+(cod?"COD amount":"Total")+'</span><span>'+money(o.total)+'</span></div></div>'
+   +'<div class="sec"><h3>Order info</h3><div class="kv"><span>Ordered</span><span>'+esc(o.date)+'</span></div><div class="kv"><span>Customer says</span><span>'+esc(o.claim||"—")+'</span></div>'+(o.note?'<div class="kv"><span>Note</span><span>'+esc(o.note)+'</span></div>':'')+(o.fulfilment?'<div class="kv"><span>Fulfilment</span><span>'+esc(o.fulfilment)+'</span></div>':'')+'<div class="kv"><span>Server check</span><span>'+esc(o.check||"—")+'</span></div></div>'
+   +'<div class="sec"><h3>Receipt</h3><div class="rcbox" id="rcbox"><div class="spin"></div></div><div class="row" id="rcact" hidden>'
+   +'<button class="btn" data-act="viewrc" type="button">View &amp; zoom</button><button class="btn" data-act="dlimg" type="button">Download image</button><button class="btn gold" data-act="dlpdf" type="button">Download Receipt PDF</button><button class="btn" data-act="sharepdf" type="button" id="sharebtn">Share PDF</button></div></div>';
+  $("detail").hidden=false;renderLive();loadReceipt(o);
+}
+function renderLive(){
+  var o=byM(S.open),box=$("dlive");if(!o||!box)return;
+  var dec=o.review!=="Pending Review"&&o.decidedAt?'<div class="kv"><span>'+esc(o.review)+(o.by?" by":" on")+'</span><span>'+(o.by?esc(o.by)+" · ":"")+esc(o.decidedAt)+'</span></div>':"";
+  var why=(o.review==="Rejected"||o.review==="Cancelled")&&o.reason?'<div class="kv"><span>Reason</span><span>'+esc(o.reason)+'</span></div>':"";
+  var payby=o.payBy?'<div class="note">Payment last set by '+esc(o.payBy)+'</div>':"";
+  var actions=o.review==="Pending Review"?'<div class="row"><button class="btn ok" data-act="approve" type="button">Approve</button><button class="btn bad" data-act="reject" type="button">Reject</button></div><div class="note">Approve records the sale and takes the stock. Reject does neither.</div>'
+    :o.review==="Rejected"?'<div class="row"><button class="btn" data-act="reopen" type="button">Reopen for review</button></div>'
+    :o.review==="Approved"?'<div class="row"><button class="btn bad" data-act="cancel" type="button">Cancel this order</button></div><div class="note">The sale is recorded and the stock was taken. Cancelling can return the items to stock.</div>':'';
+  box.innerHTML='<div class="sec"><h3>Status</h3><div class="badges" style="margin-bottom:8px"><span class="tag '+cls(o.review)+'">'+esc(o.review)+'</span><span class="tag '+payCls(o.payment)+'">Payment: '+esc(o.payment)+'</span>'+(attn(o)?'<span class="tag attn">Needs attention</span>':'')+'</div>'+dec+why
+   +(S.msg?'<div class="warnbox" id="dmsg" role="alert">'+esc(S.msg)+'</div>':'')
+   +(o.check&&o.check!=="OK"?'<div class="warnbox">'+esc(o.check)+'</div>':'')+(!o.hasReceipt?'<div class="warnbox">Receipt image not received yet.</div>':'')
+   +'<div class="kv" style="margin-top:6px"><span>Payment status</span><span><select class="inp" id="paysel" aria-label="Payment status">'+PAY.map(function(p){return '<option'+(p===o.payment?" selected":"")+'>'+esc(p)+'</option>'}).join("")+'</select></span></div>'+payby+actions+'</div>';
+}
+function closeDetail(){S.open=null;S.openSale=null;$("detail").hidden=true;$("sheet").innerHTML=""}
+function copyText(t){
+  function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(fb)}else fb();toast("Copied "+t);
+}
+function review(body,okMsg){
+  var o=byM(S.open);if(!o)return Promise.resolve();S.msg="";
+  document.querySelectorAll("#dlive button,#paysel").forEach(function(b){b.disabled=true});
+  return api(Object.assign({action:"review",token:token(),master:o.master},body)).then(function(r){
+    o.review=r.status;if(r.payment)o.payment=r.payment;if(r.decidedAt!==undefined)o.decidedAt=r.decidedAt;if(r.reason!==undefined)o.reason=r.reason;if(r.by!==undefined)o.by=r.by;if(r.payBy!==undefined)o.payBy=r.payBy;
+    S.dirty={sales:true,inv:true};toast(r.already?"Already "+r.status.toLowerCase():okMsg);render();renderLive();
+  }).catch(function(e){if(e.message!=="AUTH"){S.msg=e.message;toast(e.message,true);renderLive()}});
+}
+$("sheet").addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t)return;
+  if(t.hasAttribute("data-close")){closeDetail();return}
+  if(t.hasAttribute("data-copy")){copyText(t.getAttribute("data-copy"));return}
+  var a=t.getAttribute("data-act");var o=byM(S.open);if(!a||!o)return;
+  if(a==="approve"){if(confirm("Approve order "+o.orderNo+"?\nThis records the sale and takes the items out of stock."))review({decision:"approve"},"Approved · sale recorded, stock updated")}
+  else if(a==="reject"){var r=prompt("Reject order "+o.orderNo+"?\nOptional reason:","");if(r!==null)review({decision:"reject",reason:r},"Order rejected")}
+  else if(a==="reopen"){review({decision:"reopen"},"Order reopened")}
+  else if(a==="cancel"){var why=prompt("Cancel order "+o.orderNo+"?\nReason (optional):","");if(why!==null){var back=confirm("Return the items to stock?\nOK = return to stock\nCancel = do NOT return (goods already sent / lost)");review({decision:"cancel",reason:why,restock:back},"Order cancelled"+(back?" · stock returned":""))}}
+  else if(a==="viewrc")openViewer(o);
+  else if(a==="dlimg")downloadImage(o);
+  else if(a==="dlpdf")pdfFor(o,false,t);
+  else if(a==="sharepdf")pdfFor(o,true,t);
+});
+$("sheet").addEventListener("change",function(e){if(e.target.id==="paysel"&&S.open)review({decision:"setpayment",payment:e.target.value},"Payment status saved")});
+$("detail").addEventListener("click",function(e){if(e.target===this)closeDetail()});
+
+/* ---------- receipt image / PDF ---------- */
+function loadReceipt(o){
+  var box=$("rcbox"),act=$("rcact");if(!box)return Promise.resolve();act.hidden=true;
+  function fail2(msg){if(S.open!==o.master)return;box.innerHTML='<div>'+esc(msg)+'</div><button class="btn sm" data-retry="1" type="button">Try again</button>';box.querySelector("[data-retry]").onclick=function(){box.innerHTML='<div class="spin"></div>';loadReceipt(o)}}
+  if(!o.hasReceipt){box.innerHTML='<div>Receipt image not received yet.</div>';return Promise.resolve()}
+  return getReceipt(o).then(function(url){if(S.open!==o.master)return;box.innerHTML='<img class="rc" id="rcimg" alt="Receipt" src="'+url+'">';$("rcimg").onclick=function(){openViewer(o)};act.hidden=false;$("sharebtn").hidden=!(navigator.canShare&&navigator.share)}).catch(function(e){if(e.message!=="AUTH")fail2("Could not load the receipt image. "+e.message)});
+}
+function getReceipt(o){
+  if(S.receipts[o.master])return Promise.resolve(S.receipts[o.master]);
+  return api({action:"receipt",token:token(),master:o.master}).then(function(r){var u="data:"+r.mime+";base64,"+r.data;S.receipts[o.master]=u;return u});
+}
+function openViewer(o){getReceipt(o).then(function(u){S.viewing=o;S.zoom=1;$("vimg").src=u;zoomTo(1);$("viewer").hidden=false}).catch(function(){toast("Could not load receipt")})}
+function zoomTo(z){S.zoom=Math.max(1,Math.min(4,z));$("vimg").style.width=(S.zoom*100)+"%"}
+$("viewer").addEventListener("click",function(e){
+  var b=e.target.closest("[data-z]");if(!b)return;var z=b.getAttribute("data-z");
+  if(z==="in")zoomTo(S.zoom+.5);else if(z==="out")zoomTo(S.zoom-.5);else if(z==="reset")zoomTo(1);else if(z==="close")$("viewer").hidden=true;else if(z==="dl"&&S.viewing)downloadImage(S.viewing);
+});
+function fileBase(o){return String(o.orderNo).replace(/[^A-Za-z0-9\-]/g,"")}
+function saveBlobUrl(url,name){var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a)}
+function downloadImage(o){getReceipt(o).then(function(u){saveBlobUrl(u,fileBase(o)+"-Receipt."+(u.indexOf("image/png")>0?"png":"jpg"))}).catch(function(){toast("Could not load receipt")})}
+function loadJsPdf(){
+  if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve();
+  return new Promise(function(res,rej){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=res;s.onerror=function(){rej(new Error("Could not load the PDF tool. Check your internet."))};document.head.appendChild(s)});
+}
+function imgSize(url){return new Promise(function(res,rej){var i=new Image();i.onload=function(){res({w:i.naturalWidth||i.width,h:i.naturalHeight||i.height})};i.onerror=function(){rej(new Error("Receipt image could not be read"))};i.src=url})}
+function buildPdf(o){
+  return Promise.all([getReceipt(o),loadJsPdf()]).then(function(r){var url=r[0];return imgSize(url).then(function(sz){
+    var W=105,H=Math.round(W*sz.h/sz.w*100)/100,J=window.jspdf.jsPDF;
+    var doc=new J({unit:"mm",format:[W,H],orientation:H>W?"portrait":"landscape",compress:true});
+    doc.addImage(url,url.indexOf("image/png")>0?"PNG":"JPEG",0,0,W,H);
+    return doc.output("blob");
+  })});
+}
+function pdfFor(o,share,btn){
+  var old=btn.textContent;btn.disabled=true;btn.textContent="Preparing PDF…";
+  buildPdf(o).then(function(blob){
+    var name=fileBase(o)+"-Receipt.pdf";
+    if(share&&navigator.canShare&&navigator.share){var f=new File([blob],name,{type:"application/pdf"});if(navigator.canShare({files:[f]}))return navigator.share({files:[f],title:name}).catch(function(e){if(e&&e.name!=="AbortError")throw e})}
+    var u=URL.createObjectURL(blob);saveBlobUrl(u,name);setTimeout(function(){URL.revokeObjectURL(u)},60000);toast("PDF ready: "+name);
+  }).catch(function(e){if(e.message!=="AUTH")toast("PDF failed: "+e.message)}).then(function(){btn.disabled=false;btn.textContent=old});
+}
+
+/* ---------- SALES ---------- */
+function collected(s){return s.status!=="Cancelled"&&(s.payment==="Paid"||s.payment==="Collected")}
+function sMatch(s,f){return f==="all"||(f==="website"&&s.source==="Website")||(f==="manual"&&s.source==="Manual")||(f==="unpaid"&&s.status!=="Cancelled"&&!collected(s))||(f==="cancelled"&&s.status==="Cancelled")}
+function renderSales(){
+  var all=S.sales,act=all.filter(function(s){return s.status!=="Cancelled"});
+  var tot=act.reduce(function(a,s){return a+s.total},0),col=act.filter(collected).reduce(function(a,s){return a+s.total},0);
+  $("sstats").innerHTML=[["Sales",act.length],["Total",money(tot)],["Collected",money(col)],["Outstanding",money(tot-col)]].map(function(s){return '<div class="stat"><b style="font-size:16px">'+s[1]+'</b><span>'+s[0]+'</span></div>'}).join("");
+  $("schips").innerHTML=SFILTERS.map(function(f){var n=all.filter(function(s){return sMatch(s,f[0])}).length;return '<button class="chip'+(S.sf===f[0]?" on":"")+'" data-sf="'+f[0]+'" type="button">'+esc(f[1])+'<i>'+n+'</i></button>'}).join("");
+  banner();var q=norm(S.sq);
+  var rows=all.filter(function(s){return sMatch(s,S.sf)&&(!q||norm([s.saleNo,s.customer,s.master].concat(s.items.map(function(i){return i.variant+" "+sizeTxt(i.size)})).join(" ")).indexOf(q)>=0)});
+  $("slist").innerHTML=rows.length?rows.map(function(s){
+    var its=s.items.map(function(i){return esc(i.variant)+" "+esc(sizeTxt(i.size))+" ×"+i.qty}).join(", ")||"—";
+    return '<button class="card" type="button" data-s="'+esc(s.saleNo)+'"'+(s.status==="Cancelled"?' style="opacity:.6"':'')+'><div class="r1"><b class="oid">'+esc(s.saleNo)+'</b><span class="tag">'+esc(s.source)+'</span></div><div class="r2">'+esc(s.customer)+" · "+its+'</div><div class="r3"><span class="amt">'+money(s.total)+'</span><span class="badges">'+(s.status==="Cancelled"?'<span class="tag rejected">Cancelled</span>':'')+'<span class="tag '+payCls(s.payment)+'">'+esc(s.payment)+'</span></span></div><div class="date">'+esc(s.date)+(s.by?" · by "+esc(s.by):"")+'</div></button>'}).join(""):'<div class="empty">'+(all.length?"No sales match.":(S.dirty.sales?"Loading…":"No sales yet."))+'</div>';
+  paintSync();
+}
+$("schips").addEventListener("click",function(e){var b=e.target.closest("[data-sf]");if(!b)return;S.sf=b.getAttribute("data-sf");renderSales()});
+$("sq").addEventListener("input",function(){S.sq=this.value;renderSales()});
+$("slist").addEventListener("click",function(e){var c=e.target.closest("[data-s]");if(c)openSale(c.getAttribute("data-s"))});
+function saleBy(no){for(var i=0;i<S.sales.length;i++)if(S.sales[i].saleNo===no)return S.sales[i];return null}
+function openSale(no){
+  var s=saleBy(no);if(!s)return;S.openSale=no;S.msg="";
+  var items=s.items.map(function(i){return '<div class="it"><span>'+esc(i.variant)+" "+esc(sizeTxt(i.size))+" × "+i.qty+'<small>'+(i.id?esc(i.id)+" · ":"")+money(i.unit)+' each</small></span><b>'+money(i.total)+'</b></div>'}).join("");
+  var web=s.source==="Website";
+  $("sheet").innerHTML='<div class="sh"><h2>Sale details</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div>'
+   +'<div class="sec"><div class="idrow main"><span class="lbl">Sale No.</span><b>'+esc(s.saleNo)+'</b><button class="btn sm" data-copy="'+esc(s.saleNo)+'" type="button">Copy</button></div>'
+   +'<div class="badges" style="margin-top:6px"><span class="tag">'+esc(s.source)+'</span><span class="tag">'+esc(s.type)+'</span>'+(s.status==="Cancelled"?'<span class="tag rejected">Cancelled</span>':'')+'</div></div>'
+   +'<div class="sec"><h3>Customer</h3><div class="kv"><span>Name</span><span>'+esc(s.customer)+'</span></div>'+(s.phone?'<div class="kv"><span>Phone</span><span>'+esc(String(s.phone).replace(/^\'/,""))+'</span></div>':'')+'<div class="kv"><span>Date</span><span>'+esc(s.date)+'</span></div><div class="kv"><span>Recorded by</span><span>'+esc(s.by)+'</span></div></div>'
+   +'<div class="sec"><h3>Items</h3>'+(items||'<div class="hint">No items recorded.</div>')+'<div class="kv"><span>Subtotal</span><span>'+money(s.subtotal)+'</span></div>'+(s.discount?'<div class="kv"><span>Discount</span><span>−'+money(s.discount)+'</span></div>':'')+(s.shipping?'<div class="kv"><span>Shipping / extra</span><span>'+money(s.shipping)+'</span></div>':'')+'<div class="kv tot"><span>Total</span><span>'+money(s.total)+'</span></div></div>'
+   +'<div class="sec"><h3>Payment</h3><div class="kv"><span>Method</span><span>'+esc(s.method)+'</span></div><div class="kv"><span>Status</span><span>'+(web||s.status==="Cancelled"?'<span class="tag '+payCls(s.payment)+'">'+esc(s.payment)+'</span>':'<select class="inp" id="spay" aria-label="Payment status">'+PAY.map(function(p){return '<option'+(p===s.payment?" selected":"")+'>'+esc(p)+'</option>'}).join("")+'</select>')+'</span></div>'+(web?'<div class="note">Change the payment of a website order from its order page.</div>':'')+'</div>'
+   +(s.note?'<div class="sec"><h3>Note</h3>'+esc(s.note)+'</div>':'')+'<div id="smsg"></div>'
+   +'<div class="row">'+(web?'<button class="btn" data-sact="order" type="button">Open the website order</button>':(s.status==="Cancelled"?'':'<button class="btn bad" data-sact="cancel" type="button">Cancel this sale</button>'))+'</div>';
+  $("detail").hidden=false;
+}
+$("sheet").addEventListener("click",function(e){
+  var t=e.target.closest("[data-sact]");if(!t||!S.openSale)return;var s=saleBy(S.openSale);if(!s)return;
+  if(t.getAttribute("data-sact")==="order"){var m=s.master;closeDetail();showTab("orders");if(byM(m))openDetail(m);return}
+  if(t.getAttribute("data-sact")==="cancel"){
+    var why=prompt("Cancel sale "+s.saleNo+"?\nReason (optional):","");if(why===null)return;
+    var back=confirm("Return the items to stock?\nOK = return to stock\nCancel = do NOT return");
+    t.disabled=true;
+    api({action:"salecancel",token:token(),saleNo:s.saleNo,reason:why,restock:back}).then(function(){S.dirty={sales:true,inv:true};toast("Sale cancelled"+(back?" · stock returned":""));closeDetail();return loadSales()}).catch(function(er){t.disabled=false;if(er.message!=="AUTH"){$("smsg").innerHTML='<div class="warnbox">'+esc(er.message)+'</div>'}});
+  }
+});
+$("sheet").addEventListener("change",function(e){
+  if(e.target.id!=="spay"||!S.openSale)return;var s=saleBy(S.openSale);e.target.disabled=true;
+  api({action:"salepay",token:token(),saleNo:s.saleNo,payment:e.target.value}).then(function(r){s.payment=r.payment;toast("Payment status saved");renderSales()}).catch(function(er){if(er.message!=="AUTH")toast(er.message,true)}).then(function(){e.target.disabled=false});
+});
+
+/* ---------- INVENTORY ---------- */
+function skBox(n,sz){return '<div class="sk'+(n===0?" zero":(n<=2?" low":""))+'"><b>'+n+'</b><span>'+sz+'</span></div>'}
+function renderInv(){
+  banner();var v=S.inv&&S.inv.variants;
+  $("invhint").textContent=v?"Low stock (≤2) shows amber, empty shows red":"";
+  $("ilist").innerHTML=v?v.map(function(x){return '<div class="card" style="cursor:default"><div class="r1"><b>'+esc(x.name)+'</b><span class="tag">'+esc(x.code)+'</span></div><div class="stock3">'+skBox(x.s10,"10ml")+skBox(x.s30,"30ml")+skBox(x.s100,"100ml")+'</div><div class="row" style="margin-top:6px"><button class="btn sm" data-adj="'+esc(x.slug)+'" type="button">Add / adjust stock</button></div></div>'}).join(""):'<div class="empty">Loading…</div>';
+  $("ilog").innerHTML=S.inv&&S.inv.log&&S.inv.log.length?S.inv.log.map(function(l){return '<div class="lg"><span>'+esc(l.variant)+" "+esc(l.size)+' · '+esc(l.type)+'<small>'+esc(l.time)+" · "+esc(l.admin)+(l.ref&&l.ref!=="OPENING"?" · "+esc(l.ref):"")+(l.note?" · "+esc(l.note):"")+'</small></span><span><span class="'+(l.change>0?"pos":"neg")+'">'+(l.change>0?"+":"")+l.change+'</span><small>now '+l.balance+'</small></span></div>'}).join(""):'<div class="hint">No stock movements yet.</div>';
+  paintSync();
+}
+$("ilist").addEventListener("click",function(e){var b=e.target.closest("[data-adj]");if(b)openAdjust(b.getAttribute("data-adj"))});
+
+/* ---------- forms (adjust stock + new sale) ---------- */
+function openForm(html){$("sheet").innerHTML=html;$("detail").hidden=false;S.open=null;S.openSale=null}
+function closeForm(){if(!$("detail").hidden&&!S.open&&!S.openSale){$("detail").hidden=true;$("sheet").innerHTML=""}}
+function openAdjust(slug){
+  var v=(S.inv&&S.inv.variants||[]).filter(function(x){return x.slug===slug})[0];if(!v)return;
+  openForm('<div class="sh"><h2>Stock · '+esc(v.name)+'</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div>'
+   +'<div class="sec"><div class="stock3">'+skBox(v.s10,"10ml")+skBox(v.s30,"30ml")+skBox(v.s100,"100ml")+'</div>'
+   +'<label class="lbl2" for="aSize">Size</label><select class="inp" id="aSize"><option value="10">10ml</option><option value="30" selected>30ml</option><option value="100">100ml</option></select>'
+   +'<label class="lbl2" for="aKind">What happened?</label><select class="inp" id="aKind"><option value="restock">Restock (new bottles added)</option><option value="adjust">Correction / damaged / lost</option></select>'
+   +'<label class="lbl2" for="aDelta" id="aDl">How many bottles to add?</label><input class="inp" id="aDelta" type="number" inputmode="numeric" step="1" min="1" placeholder="e.g. 5">'
+   +'<label class="lbl2" for="aNote">Note</label><input class="inp" id="aNote" type="text" maxlength="200" placeholder="Optional for restock · required for corrections">'
+   +'<div class="warnbox" id="aErr" hidden></div><div class="row"><button class="btn gold" id="aSave" type="button">Save</button></div></div>');
+  var kind=$("aKind");kind.addEventListener("change",function(){var r=kind.value==="restock";$("aDl").textContent=r?"How many bottles to add?":"Change (use − to remove, e.g. -2)";$("aDelta").min=r?"1":"";$("aDelta").placeholder=r?"e.g. 5":"e.g. -2 or 3"});
+  $("aSave").addEventListener("click",function(){
+    var b=this,er=$("aErr"),d=Number($("aDelta").value);er.hidden=true;
+    if(!$("aDelta").value||Math.floor(d)!==d||d===0){er.textContent="Enter a whole number (not zero).";er.hidden=false;return}
+    if(kind.value==="restock"&&d<0){er.textContent="Restock must be a positive number.";er.hidden=false;return}
+    b.disabled=true;b.textContent="Saving…";
+    api({action:"adjust",token:token(),slug:slug,size:$("aSize").value,delta:d,kind:kind.value,note:$("aNote").value}).then(function(r){toast("Saved · now "+r.balance);S.dirty.inv=true;closeDetail();return loadInv()}).catch(function(x){b.disabled=false;b.textContent="Save";if(x.message!=="AUTH"){er.textContent=x.message;er.hidden=false}});
+  });
+}
+
+/* manual sale */
+function priceCalc(rows){
+  var sub=0,n30=0,n100=0;
+  rows.forEach(function(r){var q=Number(r.qty)||0;if(!q)return;if(r.slug==="discovery"){sub+=SETP*q}else{sub+=(PRICES[r.size]||0)*q;if(r.size==="30")n30+=q;if(r.size==="100")n100+=q}});
+  var d=BUNDLES[n30+","+n100]||0;return{sub:sub,disc:d,total:sub-d};
+}
+function openSaleForm(){
+  var v=S.inv&&S.inv.variants;
+  if(!v){loadInv().then(function(){if(S.inv)openSaleForm()});toast("Loading stock…");return}
+  var opts=v.map(function(x){return '<option value="'+esc(x.slug)+'">'+esc(x.name)+'</option>'}).join("")+'<option value="discovery">Discovery Set (9 × 10ml)</option>';
+  var f={rid:rid(),rows:[{slug:v[0].slug,size:"30",qty:1}]};
+  openForm('<div class="sh"><h2>New sale</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div>'
+   +'<div class="sec"><label class="lbl2" for="nName">Customer name</label><input class="inp" id="nName" type="text" maxlength="60" placeholder="Name" autocomplete="off">'
+   +'<label class="lbl2" for="nPhone">Phone (optional)</label><input class="inp" id="nPhone" type="tel" inputmode="tel" placeholder="e.g. 0123456789" autocomplete="off">'
+   +'<label class="lbl2" for="nDate">Sale date</label><input class="inp" id="nDate" type="date" max="'+myDate()+'" value="'+myDate()+'">'
+   +'<label class="lbl2">Items</label><div id="nRows"></div><button class="btn sm" id="nAdd" type="button">+ Add item</button>'
+   +'<div class="kv" style="margin-top:12px"><span>Subtotal</span><span id="nSub">RM0</span></div><div class="kv"><span>Bundle discount</span><span id="nDisc">RM0</span></div><div class="kv tot"><span>Total (auto)</span><span id="nTot">RM0</span></div>'
+   +'<label class="lbl2" for="nTotal">Total to charge (leave empty to use the auto total)</label><input class="inp" id="nTotal" type="number" inputmode="decimal" step="0.01" min="0" placeholder="auto">'
+   +'<label class="lbl2" for="nPay">Payment status</label><select class="inp" id="nPay"><option>Paid</option><option>Pending</option><option>Pending Collection</option><option>Collected</option></select>'
+   +'<label class="lbl2" for="nMethod">Payment method</label><select class="inp" id="nMethod">'+METHODS.map(function(m){return '<option>'+m+'</option>'}).join("")+'</select>'
+   +'<label class="lbl2" for="nNote">Note (optional)</label><input class="inp" id="nNote" type="text" maxlength="200">'
+   +'<div class="warnbox" id="nErr" hidden></div><div class="row"><button class="btn gold" id="nSave" type="button">Save sale</button></div><div class="note">Saving takes the items out of stock.</div></div>');
+  function stockOf(slug,size){var x=v.filter(function(y){return y.slug===slug})[0];return x?(size==="10"?x.s10:size==="30"?x.s30:x.s100):0}
+  function paint(){
+    $("nRows").innerHTML=f.rows.map(function(r,i){
+      var set=r.slug==="discovery";
+      return '<div class="frow" data-i="'+i+'"><select class="inp rv" aria-label="Variant">'+opts.replace('value="'+r.slug+'"','value="'+r.slug+'" selected')+'</select>'
+       +(set?'':'<select class="inp rs" aria-label="Size" style="max-width:96px">'+["10","30","100"].map(function(z){return '<option value="'+z+'"'+(r.size===z?" selected":"")+'>'+z+'ml</option>'}).join("")+'</select>')
+       +'<input class="inp rq" type="number" inputmode="numeric" min="1" step="1" value="'+r.qty+'" aria-label="Quantity" style="max-width:76px">'
+       +(f.rows.length>1?'<button class="rm" type="button" data-rm="'+i+'" aria-label="Remove">×</button>':'')
+       +'<div class="hint" style="width:100%">'+(set?"Takes 1 × 10ml from every variant":"In stock: "+stockOf(r.slug,r.size))+'</div></div>'}).join("");
+    calc();
+  }
+  function calc(){var c=priceCalc(f.rows);$("nSub").textContent=money(c.sub);$("nDisc").textContent=c.disc?"−"+money(c.disc):"RM0";$("nTot").textContent=money(c.total);$("nTotal").placeholder=String(c.total)}
+  paint();
+  $("nRows").addEventListener("change",function(e){var row=e.target.closest(".frow");if(!row)return;var r=f.rows[+row.getAttribute("data-i")];if(e.target.classList.contains("rv")){r.slug=e.target.value;if(r.slug==="discovery")r.size="10"}if(e.target.classList.contains("rs"))r.size=e.target.value;paint()});
+  $("nRows").addEventListener("input",function(e){var row=e.target.closest(".frow");if(row&&e.target.classList.contains("rq")){f.rows[+row.getAttribute("data-i")].qty=e.target.value;calc()}});
+  $("nRows").addEventListener("click",function(e){var b=e.target.closest("[data-rm]");if(b){f.rows.splice(+b.getAttribute("data-rm"),1);paint()}});
+  $("nAdd").addEventListener("click",function(){f.rows.push({slug:v[0].slug,size:"30",qty:1});paint()});
+  $("nSave").addEventListener("click",function(){
+    var b=this,er=$("nErr");er.hidden=true;var name=$("nName").value.replace(/\s+/g," ").trim();
+    if(name.length<2){er.textContent="Please enter the customer name.";er.hidden=false;return}
+    var items=[];for(var i=0;i<f.rows.length;i++){var r=f.rows[i],q=Number(r.qty);if(!(q>=1)||Math.floor(q)!==q){er.textContent="Check the quantity of item "+(i+1)+".";er.hidden=false;return}items.push({slug:r.slug,size:r.size,qty:q})}
+    var body={action:"addsale",token:token(),rid:f.rid,customer:name,phone:$("nPhone").value,date:$("nDate").value,items:items,payment:$("nPay").value,method:$("nMethod").value,note:$("nNote").value};
+    if($("nTotal").value!=="")body.total=Number($("nTotal").value);
+    b.disabled=true;b.textContent="Saving…";
+    api(body).then(function(r){S.dirty={sales:true,inv:true};toast("Sale saved: "+r.saleNo);closeDetail();if(S.tab!=="sales")showTab("sales");else loadSales();loadInv()}).catch(function(x){b.disabled=false;b.textContent="Save sale";if(x.message!=="AUTH"){er.textContent=x.message;er.hidden=false}});
+  });
+}
+$("newsale").addEventListener("click",openSaleForm);
+
+/* ---------- boot ---------- */
+window.__zhAdmin={S:S,sync:sync,start:start};
+if(token()){start()}else{showLogin("")}
+})();
+</script>
+</body>
+</html>
