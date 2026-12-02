@@ -110,7 +110,7 @@ a{color:var(--gold2)}
 @keyframes sp{to{transform:rotate(360deg)}}
 
 .tabs{display:flex;gap:6px;max-width:780px;margin:8px auto 0}
-.tab{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px 12px 0 0;padding:9px 6px;min-height:42px;color:var(--mut);font-weight:600;font-size:14px}
+.tab{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px 12px 0 0;padding:9px 2px;min-height:42px;color:var(--mut);font-weight:600;font-size:12.5px}
 .tab.on{background:var(--bg);color:var(--gold2);border-color:var(--gold);border-bottom-color:var(--bg)}
 .who{font-size:12px;color:var(--mut);white-space:nowrap}
 .who b{color:var(--gold2);font-weight:600}
@@ -134,6 +134,17 @@ a{color:var(--gold2)}
 .rm{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--bad);font-size:18px}
 .hint{font-size:12.5px;color:var(--mut)}
 textarea.inp{min-height:64px;resize:vertical}
+.pbar{height:8px;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--gold2));margin-top:5px;min-width:2px}
+.brow{padding:8px 0;border-bottom:1px dashed #2b2723}.brow:last-child{border-bottom:0}
+.brow .t{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.brow small{color:var(--mut)}
+.dgrid{display:flex;align-items:flex-end;gap:3px;height:96px;margin-top:8px}
+.dgrid i{flex:1;background:var(--gold);border-radius:3px 3px 0 0;min-height:2px;opacity:.9}
+.bigstat{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.bigstat .stat{padding:12px 8px}.bigstat .stat b{font-size:19px}
+.prow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+.hrow{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px dashed #2b2723;padding:9px 0;color:inherit}
+.hrow:last-child{border-bottom:0}
 @media(max-width:380px){.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
@@ -162,7 +173,9 @@ textarea.inp{min-height:64px;resize:vertical}
   <div class="tabs" id="tabs" role="tablist">
     <button class="tab on" data-tab="orders" type="button">Orders</button>
     <button class="tab" data-tab="sales" type="button">Sales</button>
+    <button class="tab" data-tab="cust" type="button">Customers</button>
     <button class="tab" data-tab="inv" type="button">Inventory</button>
+    <button class="tab" data-tab="an" type="button">Analytics</button>
   </div></div>
   <div class="wrap">
     <div class="banner" id="banner" hidden><span id="bmsg"></span><button class="btn sm" id="bretry" type="button">Retry</button></div>
@@ -178,6 +191,17 @@ textarea.inp{min-height:64px;resize:vertical}
       <input class="inp" id="sq" type="search" placeholder="Search sale no., customer or variant" autocomplete="off">
       <div class="chips" id="schips"></div>
       <div class="list" id="slist"></div>
+    </div>
+    <div id="vCust" hidden>
+      <div class="hd"><h2>Customers</h2><button class="btn gold sm" id="newcust" type="button">+ New customer</button></div>
+      <input class="inp" id="cq" type="search" placeholder="Search name, phone or customer ID" autocomplete="off">
+      <div class="list" id="clist" style="margin-top:10px"></div>
+    </div>
+    <div id="vAn" hidden>
+      <div class="hd"><h2>Analytics</h2><span class="hint" id="anhint"></span></div>
+      <div class="chips" id="pchips"></div>
+      <div class="prow" id="pcustom" hidden><input class="inp" id="pfrom" type="date" style="max-width:170px"><input class="inp" id="pto" type="date" style="max-width:170px"><button class="btn sm gold" id="papply" type="button">Apply</button></div>
+      <div id="anbody"></div>
     </div>
     <div id="vInv" hidden>
       <div class="hd"><h2>Inventory</h2><span class="hint" id="invhint"></span></div>
@@ -210,7 +234,7 @@ var METHODS=["DuitNow QR","Cash","Bank Transfer","COD"];
 var FILTERS=[["all","All Orders"],["pending","Pending Review"],["approved","Approved"],["rejected","Rejected"],["cancelled","Cancelled"],["attn","Needs Attention"],["post","POST Orders"],["cod","COD Orders"]];
 var SFILTERS=[["all","All"],["website","Website"],["manual","Manual"],["unpaid","Unpaid"],["cancelled","Cancelled"]];
 var PRICES={"10":12,"30":35,"100":100}, SETP=89, BUNDLES={"3,0":5,"0,2":10,"0,3":25,"1,1":10};
-var S={orders:[],sales:[],inv:null,tab:"orders",filter:"all",q:"",sf:"all",sq:"",last:null,err:"",busy:false,open:null,openSale:null,receipts:{},timer:null,zoom:1,viewing:null,msg:"",dirty:{sales:true,inv:true},name:""};
+var S={orders:[],sales:[],cust:[],custLoaded:false,an:null,period:"month",from:"",to:"",cq:"",openCust:null,inv:null,tab:"orders",filter:"all",q:"",sf:"all",sq:"",last:null,err:"",busy:false,open:null,openSale:null,receipts:{},timer:null,zoom:1,viewing:null,msg:"",dirty:{sales:true,inv:true,cust:true,an:true},name:""};
 var $=function(id){return document.getElementById(id)};
 
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -238,7 +262,7 @@ function api(body){
 function showLogin(msg){$("app").hidden=true;$("login").hidden=false;$("lerr").textContent=msg||"";$("pass").value=""}
 function signOut(msg,noCall){
   var t=token();if(t&&!noCall){try{fetch(API,{method:"POST",body:JSON.stringify({action:"logout",token:t})}).catch(function(){})}catch(e){}}
-  setSession("");clearInterval(S.timer);S.timer=null;S.orders=[];S.sales=[];S.inv=null;S.receipts={};S.open=null;S.openSale=null;S.name="";closeDetail();closeForm();showLogin(msg||"");
+  setSession("");clearInterval(S.timer);S.timer=null;S.orders=[];S.sales=[];S.inv=null;S.cust=[];S.custLoaded=false;S.an=null;S.receipts={};S.open=null;S.openSale=null;S.name="";closeDetail();closeForm();showLogin(msg||"");
 }
 $("lform").addEventListener("submit",function(e){
   e.preventDefault();var b=$("lbtn");b.disabled=true;b.textContent="Signing in…";$("lerr").textContent="";
@@ -253,15 +277,18 @@ $("logout").addEventListener("click",function(){signOut("")});
 /* ---------- tabs + sync ---------- */
 function start(){
   S.name=savedName();$("who").innerHTML=S.name?'Signed in: <b>'+esc(S.name)+'</b>':"";
-  $("login").hidden=true;$("app").hidden=false;S.filter="all";S.q="";$("q").value="";S.tab="orders";S.dirty={sales:true,inv:true};showTab("orders");
+  $("login").hidden=true;$("app").hidden=false;S.filter="all";S.q="";$("q").value="";S.tab="orders";S.dirty={sales:true,inv:true,cust:true,an:true};showTab("orders");
   sync(false);clearInterval(S.timer);S.timer=setInterval(function(){if(document.visibilityState!=="hidden")sync(true)},POLL);
 }
 function showTab(t){
-  S.tab=t;["orders","sales","inv"].forEach(function(k){var id=k==="orders"?"vOrders":k==="sales"?"vSales":"vInv";$(id).hidden=k!==t});
+  S.tab=t;var ids={orders:"vOrders",sales:"vSales",cust:"vCust",inv:"vInv",an:"vAn"};
+  Object.keys(ids).forEach(function(k){$(ids[k]).hidden=k!==t});
   document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
-  $("subt").textContent=t==="orders"?"Website Orders":t==="sales"?"Sales":"Inventory";
+  $("subt").textContent={orders:"Website Orders",sales:"Sales",cust:"Customers",inv:"Inventory",an:"Analytics"}[t];
   if(t==="sales"){renderSales();if(S.dirty.sales)loadSales()}
   if(t==="inv"){renderInv();if(S.dirty.inv)loadInv()}
+  if(t==="cust"){renderCust();if(S.dirty.cust)loadCust()}
+  if(t==="an"){renderAn();if(S.dirty.an)loadAn()}
 }
 $("tabs").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(b)showTab(b.getAttribute("data-tab"))});
 function setSync(t,c){var b=$("sync");b.textContent=t;b.className="sync "+c}
@@ -273,13 +300,15 @@ function sync(silent){
   var jobs=[api({action:"orders",token:token()}).then(function(r){S.orders=r.orders||[];if(S.open)renderLive()})];
   if(S.tab==="sales")jobs.push(api({action:"sales",token:token()}).then(function(r){S.sales=r.sales||[];S.dirty.sales=false}));
   if(S.tab==="inv")jobs.push(api({action:"inventory",token:token()}).then(function(r){S.inv=r;S.dirty.inv=false}));
+  if(S.tab==="cust")jobs.push(api({action:"customers",token:token()}).then(function(r){S.cust=r.customers||[];S.custLoaded=true;S.dirty.cust=false}));
+  if(S.tab==="an")jobs.push(api(anBody()).then(function(r){S.an=r;S.dirty.an=false}));
   return Promise.all(jobs).then(function(){S.last=myTime();S.err=""}).catch(fail).then(function(){S.busy=false;renderAll();paintSync()});
 }
 function loadSales(){return api({action:"sales",token:token()}).then(function(r){S.sales=r.sales||[];S.dirty.sales=false;renderSales()}).catch(function(e){fail(e);renderAll();paintSync()})}
 function loadInv(){return api({action:"inventory",token:token()}).then(function(r){S.inv=r;S.dirty.inv=false;renderInv()}).catch(function(e){fail(e);renderAll();paintSync()})}
-function renderAll(){render();if(S.tab==="sales")renderSales();if(S.tab==="inv")renderInv()}
+function renderAll(){render();if(S.tab==="sales")renderSales();if(S.tab==="inv")renderInv();if(S.tab==="cust")renderCust();if(S.tab==="an")renderAn()}
 $("sync").addEventListener("click",function(){sync(false)});
-$("refresh").addEventListener("click",function(){S.dirty={sales:true,inv:true};sync(false).then(function(){if(!S.err)toast("Updated")})});
+$("refresh").addEventListener("click",function(){S.dirty={sales:true,inv:true,cust:true,an:true};sync(false).then(function(){if(!S.err)toast("Updated")})});
 $("bretry").addEventListener("click",function(){sync(false)});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&token()&&!$("app").hidden)sync(true)});
 function banner(){var b=$("banner");if(S.err){b.hidden=false;$("bmsg").textContent="Sync failed: "+S.err+" Showing the last data received."}else b.hidden=true}
@@ -342,7 +371,7 @@ function renderLive(){
    +(o.check&&o.check!=="OK"?'<div class="warnbox">'+esc(o.check)+'</div>':'')+(!o.hasReceipt?'<div class="warnbox">Receipt image not received yet.</div>':'')
    +'<div class="kv" style="margin-top:6px"><span>Payment status</span><span><select class="inp" id="paysel" aria-label="Payment status">'+PAY.map(function(p){return '<option'+(p===o.payment?" selected":"")+'>'+esc(p)+'</option>'}).join("")+'</select></span></div>'+payby+actions+'</div>';
 }
-function closeDetail(){S.open=null;S.openSale=null;$("detail").hidden=true;$("sheet").innerHTML=""}
+function closeDetail(){S.open=null;S.openSale=null;S.openCust=null;$("detail").hidden=true;$("sheet").innerHTML=""}
 function copyText(t){
   function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a)}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(fb)}else fb();toast("Copied "+t);
@@ -352,7 +381,7 @@ function review(body,okMsg){
   document.querySelectorAll("#dlive button,#paysel").forEach(function(b){b.disabled=true});
   return api(Object.assign({action:"review",token:token(),master:o.master},body)).then(function(r){
     o.review=r.status;if(r.payment)o.payment=r.payment;if(r.decidedAt!==undefined)o.decidedAt=r.decidedAt;if(r.reason!==undefined)o.reason=r.reason;if(r.by!==undefined)o.by=r.by;if(r.payBy!==undefined)o.payBy=r.payBy;
-    S.dirty={sales:true,inv:true};toast(r.already?"Already "+r.status.toLowerCase():okMsg);render();renderLive();
+    S.dirty={sales:true,inv:true,cust:true,an:true};toast(r.already?"Already "+r.status.toLowerCase():okMsg);render();renderLive();
   }).catch(function(e){if(e.message!=="AUTH"){S.msg=e.message;toast(e.message,true);renderLive()}});
 }
 $("sheet").addEventListener("click",function(e){
@@ -435,6 +464,7 @@ $("slist").addEventListener("click",function(e){var c=e.target.closest("[data-s]
 function saleBy(no){for(var i=0;i<S.sales.length;i++)if(S.sales[i].saleNo===no)return S.sales[i];return null}
 function openSale(no){
   var s=saleBy(no);if(!s)return;S.openSale=no;S.msg="";
+  if(!S.custLoaded&&!openSale.loading){openSale.loading=true;loadCust().then(function(){openSale.loading=false;if(S.openSale===no)openSale(no)},function(){openSale.loading=false})}
   var items=s.items.map(function(i){return '<div class="it"><span>'+esc(i.variant)+" "+esc(sizeTxt(i.size))+" × "+i.qty+'<small>'+(i.id?esc(i.id)+" · ":"")+money(i.unit)+' each</small></span><b>'+money(i.total)+'</b></div>'}).join("");
   var web=s.source==="Website";
   $("sheet").innerHTML='<div class="sh"><h2>Sale details</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div>'
@@ -443,6 +473,7 @@ function openSale(no){
    +'<div class="sec"><h3>Customer</h3><div class="kv"><span>Name</span><span>'+esc(s.customer)+'</span></div>'+(s.phone?'<div class="kv"><span>Phone</span><span>'+esc(String(s.phone).replace(/^\'/,""))+'</span></div>':'')+'<div class="kv"><span>Date</span><span>'+esc(s.date)+'</span></div><div class="kv"><span>Recorded by</span><span>'+esc(s.by)+'</span></div></div>'
    +'<div class="sec"><h3>Items</h3>'+(items||'<div class="hint">No items recorded.</div>')+'<div class="kv"><span>Subtotal</span><span>'+money(s.subtotal)+'</span></div>'+(s.discount?'<div class="kv"><span>Discount</span><span>−'+money(s.discount)+'</span></div>':'')+(s.shipping?'<div class="kv"><span>Shipping / extra</span><span>'+money(s.shipping)+'</span></div>':'')+'<div class="kv tot"><span>Total</span><span>'+money(s.total)+'</span></div></div>'
    +'<div class="sec"><h3>Payment</h3><div class="kv"><span>Method</span><span>'+esc(s.method)+'</span></div><div class="kv"><span>Status</span><span>'+(web||s.status==="Cancelled"?'<span class="tag '+payCls(s.payment)+'">'+esc(s.payment)+'</span>':'<select class="inp" id="spay" aria-label="Payment status">'+PAY.map(function(p){return '<option'+(p===s.payment?" selected":"")+'>'+esc(p)+'</option>'}).join("")+'</select>')+'</span></div>'+(web?'<div class="note">Change the payment of a website order from its order page.</div>':'')+'</div>'
+   +'<div class="sec"><h3>Customer profile</h3>'+(s.status==="Cancelled"&&!s.customerId?'<div class="hint">Cancelled sale.</div>':(custBy(s.customerId)?'<div class="kv"><span>Profile</span><span>'+esc(custBy(s.customerId).name)+' · '+esc(s.customerId)+'</span></div><div class="row"><button class="btn" data-sact="opencust" type="button">Open customer</button><button class="btn" data-sact="assign" type="button">Change customer</button></div>':(s.customerId?'<div class="kv"><span>Profile</span><span>'+esc(s.customerId)+'</span></div>':'<div class="hint">Guest sale: no customer profile yet.</div><div class="row"><button class="btn" data-sact="assign" type="button">Assign to a customer</button></div>')))+'</div>'
    +(s.note?'<div class="sec"><h3>Note</h3>'+esc(s.note)+'</div>':'')+'<div id="smsg"></div>'
    +'<div class="row">'+(web?'<button class="btn" data-sact="order" type="button">Open the website order</button>':(s.status==="Cancelled"?'':'<button class="btn bad" data-sact="cancel" type="button">Cancel this sale</button>'))+'</div>';
   $("detail").hidden=false;
@@ -450,11 +481,13 @@ function openSale(no){
 $("sheet").addEventListener("click",function(e){
   var t=e.target.closest("[data-sact]");if(!t||!S.openSale)return;var s=saleBy(S.openSale);if(!s)return;
   if(t.getAttribute("data-sact")==="order"){var m=s.master;closeDetail();showTab("orders");if(byM(m))openDetail(m);return}
+  if(t.getAttribute("data-sact")==="opencust"){var cid=s.customerId;closeDetail();showTab("cust");openCust(cid);return}
+  if(t.getAttribute("data-sact")==="assign"){openAssign(s.saleNo);return}
   if(t.getAttribute("data-sact")==="cancel"){
     var why=prompt("Cancel sale "+s.saleNo+"?\nReason (optional):","");if(why===null)return;
     var back=confirm("Return the items to stock?\nOK = return to stock\nCancel = do NOT return");
     t.disabled=true;
-    api({action:"salecancel",token:token(),saleNo:s.saleNo,reason:why,restock:back}).then(function(){S.dirty={sales:true,inv:true};toast("Sale cancelled"+(back?" · stock returned":""));closeDetail();return loadSales()}).catch(function(er){t.disabled=false;if(er.message!=="AUTH"){$("smsg").innerHTML='<div class="warnbox">'+esc(er.message)+'</div>'}});
+    api({action:"salecancel",token:token(),saleNo:s.saleNo,reason:why,restock:back}).then(function(){S.dirty={sales:true,inv:true,cust:true,an:true};toast("Sale cancelled"+(back?" · stock returned":""));closeDetail();return loadSales()}).catch(function(er){t.disabled=false;if(er.message!=="AUTH"){$("smsg").innerHTML='<div class="warnbox">'+esc(er.message)+'</div>'}});
   }
 });
 $("sheet").addEventListener("change",function(e){
@@ -541,10 +574,112 @@ function openSaleForm(){
     var body={action:"addsale",token:token(),rid:f.rid,customer:name,phone:$("nPhone").value,date:$("nDate").value,items:items,payment:$("nPay").value,method:$("nMethod").value,note:$("nNote").value};
     if($("nTotal").value!=="")body.total=Number($("nTotal").value);
     b.disabled=true;b.textContent="Saving…";
-    api(body).then(function(r){S.dirty={sales:true,inv:true};toast("Sale saved: "+r.saleNo);closeDetail();if(S.tab!=="sales")showTab("sales");else loadSales();loadInv()}).catch(function(x){b.disabled=false;b.textContent="Save sale";if(x.message!=="AUTH"){er.textContent=x.message;er.hidden=false}});
+    api(body).then(function(r){S.dirty={sales:true,inv:true,cust:true,an:true};toast("Sale saved: "+r.saleNo);closeDetail();if(S.tab!=="sales")showTab("sales");else loadSales();loadInv()}).catch(function(x){b.disabled=false;b.textContent="Save sale";if(x.message!=="AUTH"){er.textContent=x.message;er.hidden=false}});
   });
 }
 $("newsale").addEventListener("click",openSaleForm);
+
+
+/* ---------- CUSTOMERS ---------- */
+function custBy(id){if(!id)return null;for(var i=0;i<S.cust.length;i++)if(S.cust[i].id===id)return S.cust[i];return null}
+function loadCust(){return api({action:"customers",token:token()}).then(function(r){S.cust=r.customers||[];S.custLoaded=true;S.dirty.cust=false;renderCust()}).catch(function(e){fail(e);renderAll();paintSync()})}
+function renderCust(){
+  banner();var q=norm(S.cq);
+  var rows=S.cust.filter(function(c){return !q||norm(c.name+" "+c.phone+" "+c.id).indexOf(q)>=0});
+  $("clist").innerHTML=rows.length?rows.map(function(c){
+    return '<button class="card" type="button" data-c="'+esc(c.id)+'"><div class="r1"><b>'+esc(c.name)+'</b><span class="tag">'+esc(c.id)+'</span></div><div class="r2">'+(c.phone?esc(c.phone):"No phone number")+(c.city?" · "+esc(c.city):"")+'</div><div class="r3"><span class="amt">'+money(c.spent)+'</span><span class="badges"><span class="tag">'+c.orders+' order'+(c.orders===1?"":"s")+'</span>'+(c.owing>0?'<span class="tag pending">Owing '+money(c.owing)+'</span>':'')+'</span></div><div class="date">'+(c.last?"Last order "+esc(c.last):"No orders yet")+'</div></button>'}).join(""):'<div class="empty">'+(S.cust.length?"No customers match.":(S.dirty.cust?"Loading…":"No customers yet. They are created when a POST order is approved."))+'</div>';
+  paintSync();
+}
+$("cq").addEventListener("input",function(){S.cq=this.value;renderCust()});
+$("clist").addEventListener("click",function(e){var c=e.target.closest("[data-c]");if(c)openCust(c.getAttribute("data-c"))});
+function openCust(id){
+  var c=custBy(id);if(!c)return;S.openCust=id;S.open=null;S.openSale=null;
+  if(S.dirty.sales)loadSales().then(function(){if(S.openCust===id)openCust(id)});
+  var hist=c.sales.map(function(no){var s=saleBy(no);return s?'<button class="hrow" type="button" data-hs="'+esc(no)+'"><div class="r1"><b class="oid" style="font-size:13px">'+esc(no)+'</b><span class="amt" style="font-size:15px">'+money(s.total)+'</span></div><div class="r2" style="margin:2px 0 0">'+esc(s.date)+' · '+s.items.map(function(i){return esc(i.variant)+" "+esc(sizeTxt(i.size))+" ×"+i.qty}).join(", ")+'</div><div class="badges" style="margin-top:4px"><span class="tag">'+esc(s.source)+'</span>'+(s.status==="Cancelled"?'<span class="tag rejected">Cancelled</span>':'')+'<span class="tag '+payCls(s.payment)+'">'+esc(s.payment)+'</span></div></button>':'<div class="hrow"><b class="oid" style="font-size:13px">'+esc(no)+'</b></div>'}).join("");
+  $("sheet").innerHTML='<div class="sh"><h2>Customer</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div>'
+   +'<div class="sec"><div class="idrow main"><span class="lbl">'+esc(c.id)+'</span><b>'+esc(c.name)+'</b></div>'
+   +'<div class="kv"><span>Phone</span><span>'+(c.phone?(waLink(c.phone)?'<a href="'+esc(waLink(c.phone))+'" target="_blank" rel="noopener">'+esc(c.phone)+'</a>':esc(c.phone)):"—")+'</span></div>'
+   +'<div class="kv"><span>Address</span><span>'+esc([c.address,(c.postcode+" "+c.city).trim(),c.state].filter(function(x){return String(x).trim()}).join(", ")||"—")+'</span></div>'
+   +(c.notes?'<div class="kv"><span>Notes</span><span>'+esc(c.notes)+'</span></div>':'')
+   +'<div class="row"><button class="btn" data-cact="edit" type="button">Edit details</button></div></div>'
+   +'<div class="sec"><h3>Summary</h3><div class="kv"><span>Orders</span><span>'+c.orders+'</span></div><div class="kv"><span>Total spent</span><span>'+money(c.spent)+'</span></div><div class="kv"><span>Not yet paid</span><span>'+money(c.owing)+'</span></div><div class="kv"><span>First / last order</span><span>'+esc(c.first||"—")+' / '+esc(c.last||"—")+'</span></div></div>'
+   +'<div class="sec"><h3>Purchase history</h3>'+(hist||'<div class="hint">No purchases yet.</div>')+'<div class="note">Tap a purchase to see its items. For website orders, open the order from there to see the receipt.</div></div>';
+  $("detail").hidden=false;
+}
+$("sheet").addEventListener("click",function(e){
+  var h=e.target.closest("[data-hs]");if(h&&S.openCust){var no=h.getAttribute("data-hs");closeDetail();showTab("sales");if(saleBy(no))openSale(no);return}
+  var b=e.target.closest("[data-cact]");if(b&&S.openCust&&b.getAttribute("data-cact")==="edit"){openCustForm(custBy(S.openCust))}
+});
+function custFormHtml(title,c){
+  c=c||{};
+  return '<div class="sh"><h2>'+title+'</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div><div class="sec">'
+   +'<label class="lbl2" for="cfName">Name</label><input class="inp" id="cfName" type="text" maxlength="60" value="'+esc(c.name||"")+'">'
+   +'<label class="lbl2" for="cfPhone">Phone (used to recognise the customer)</label><input class="inp" id="cfPhone" type="tel" inputmode="tel" placeholder="e.g. 0123456789" value="'+esc(c.phone||"")+'">'
+   +'<label class="lbl2" for="cfAddr">Address</label><input class="inp" id="cfAddr" type="text" maxlength="200" value="'+esc(c.address||"")+'">'
+   +'<div class="frow"><input class="inp" id="cfPc" type="text" inputmode="numeric" placeholder="Postcode" maxlength="10" value="'+esc(c.postcode||"")+'" style="max-width:120px"><input class="inp" id="cfCity" type="text" placeholder="City" maxlength="60" value="'+esc(c.city||"")+'"></div>'
+   +'<input class="inp" id="cfState" type="text" placeholder="State" maxlength="60" value="'+esc(c.state||"")+'" style="margin-top:6px">'
+   +'<label class="lbl2" for="cfNotes">Notes</label><textarea class="inp" id="cfNotes" maxlength="300">'+esc(c.notes||"")+'</textarea>'
+   +'<div class="warnbox" id="cfErr" hidden></div><div class="row"><button class="btn gold" id="cfSave" type="button">Save</button></div></div>';
+}
+function wireCustForm(id,after){
+  $("cfSave").addEventListener("click",function(){
+    var b=this,er=$("cfErr");er.hidden=true;
+    if($("cfName").value.trim().length<2){er.textContent="Please enter the customer name.";er.hidden=false;return}
+    b.disabled=true;b.textContent="Saving…";
+    api({action:"customersave",token:token(),id:id||"",name:$("cfName").value,phone:$("cfPhone").value,address:$("cfAddr").value,postcode:$("cfPc").value,city:$("cfCity").value,state:$("cfState").value,notes:$("cfNotes").value}).then(function(r){
+      S.dirty.cust=true;S.dirty.an=true;toast(r.created?"Customer added":"Customer saved");return loadCust().then(function(){after(r.id)});
+    }).catch(function(x){b.disabled=false;b.textContent="Save";if(x.message!=="AUTH"){er.textContent=x.message;er.hidden=false}});
+  });
+}
+function openCustForm(c){openForm(custFormHtml("Edit customer",c));wireCustForm(c.id,function(id){openCust(id)})}
+$("newcust").addEventListener("click",function(){openForm(custFormHtml("New customer"));wireCustForm("",function(id){closeDetail();openCust(id)})});
+function openAssign(saleNo){
+  var s=saleBy(saleNo);if(!s)return;
+  function list(q){q=norm(q);var rows=S.cust.filter(function(c){return !q||norm(c.name+" "+c.phone+" "+c.id).indexOf(q)>=0}).slice(0,8);return rows.length?rows.map(function(c){return '<button class="hrow" type="button" data-pick="'+esc(c.id)+'"><b>'+esc(c.name)+'</b> <small class="hint">'+esc(c.id)+(c.phone?" · "+esc(c.phone):"")+'</small></button>'}).join(""):'<div class="hint">No match.</div>'}
+  openForm('<div class="sh"><h2>Assign to a customer</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div>'
+   +'<div class="sec"><div class="hint">Sale '+esc(s.saleNo)+' · '+esc(s.customer)+' · '+money(s.total)+'</div><label class="lbl2" for="asQ">Find an existing customer</label><input class="inp" id="asQ" type="search" placeholder="Name or phone" autocomplete="off"><div id="asList">'+list("")+'</div></div>'
+   +'<div class="sec"><h3>Or create a new customer</h3><input class="inp" id="asName" type="text" placeholder="Name" maxlength="60" value="'+esc(s.customer)+'"><input class="inp" id="asPhone" type="tel" inputmode="tel" placeholder="Phone (optional)" style="margin-top:6px"><div class="warnbox" id="asErr" hidden></div><div class="row"><button class="btn gold" id="asNew" type="button">Create and assign</button></div></div>');
+  S.openSale=null;
+  function done(r){S.dirty={sales:true,inv:true,cust:true,an:true};toast("Customer assigned");return Promise.all([loadSales(),loadCust()]).then(function(){closeDetail();openSale(saleNo)})}
+  function fail3(x){if(x.message!=="AUTH"){$("asErr").textContent=x.message;$("asErr").hidden=false}}
+  $("asQ").addEventListener("input",function(){$("asList").innerHTML=list(this.value)});
+  $("asList").addEventListener("click",function(e){var b=e.target.closest("[data-pick]");if(!b)return;api({action:"assigncustomer",token:token(),saleNo:saleNo,customerId:b.getAttribute("data-pick")}).then(done).catch(fail3)});
+  $("asNew").addEventListener("click",function(){var b=this;$("asErr").hidden=true;b.disabled=true;api({action:"assigncustomer",token:token(),saleNo:saleNo,name:$("asName").value,phone:$("asPhone").value}).then(done).catch(function(x){b.disabled=false;fail3(x)})});
+}
+
+/* ---------- ANALYTICS ---------- */
+function addDays(d,n){var t=new Date(d+"T00:00:00Z");t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)}
+function periodRange(p){
+  var today=myDate(),y=+today.slice(0,4),m=+today.slice(5,7);
+  if(p==="today")return[today,today];if(p==="7d")return[addDays(today,-6),today];if(p==="month")return[today.slice(0,8)+"01",today];
+  if(p==="last"){var f=new Date(Date.UTC(y,m-2,1)),l=new Date(Date.UTC(y,m-1,0));return[f.toISOString().slice(0,10),l.toISOString().slice(0,10)]}
+  if(p==="all")return["",""];return[S.from,S.to];
+}
+function anBody(){var r=periodRange(S.period);return{action:"analytics",token:token(),from:r[0],to:r[1]}}
+function loadAn(){return api(anBody()).then(function(r){S.an=r;S.dirty.an=false;renderAn()}).catch(function(e){fail(e);renderAll();paintSync()})}
+var PERIODS=[["today","Today"],["7d","7 days"],["month","This month"],["last","Last month"],["all","All time"],["custom","Custom"]];
+$("pchips").addEventListener("click",function(e){var b=e.target.closest("[data-p]");if(!b)return;S.period=b.getAttribute("data-p");$("pcustom").hidden=S.period!=="custom";if(S.period!=="custom")loadAn();else renderAn()});
+$("papply").addEventListener("click",function(){S.from=$("pfrom").value;S.to=$("pto").value;loadAn()});
+function bars(rows,key,fmt){
+  var mx=0;rows.forEach(function(r){if(r[key]>mx)mx=r[key]});
+  return rows.length?rows.map(function(r){return '<div class="brow"><div class="t"><span>'+esc(r.name)+'</span><b>'+fmt(r)+'</b></div><div class="pbar" style="width:'+(mx?Math.max(2,Math.round(r[key]/mx*100)):2)+'%"></div></div>'}).join(""):'<div class="hint">No sales in this period.</div>';
+}
+function renderAn(){
+  banner();$("pchips").innerHTML=PERIODS.map(function(p){return '<button class="chip'+(S.period===p[0]?" on":"")+'" data-p="'+p[0]+'" type="button">'+p[1]+'</button>'}).join("");
+  var a=S.an;if(!a){$("anbody").innerHTML='<div class="empty">Loading…</div>';return}
+  $("anhint").textContent=(a.from||a.to)?(a.from||"…")+" → "+(a.to||"today"):"All time";
+  var t=a.totals,o=a.orders;
+  var days=a.daily,mx=0;days.forEach(function(d){if(d.total>mx)mx=d.total});
+  $("anbody").innerHTML='<div class="bigstat"><div class="stat"><b>'+money(t.total)+'</b><span>Sales ('+t.sales+')</span></div><div class="stat"><b style="color:var(--ok)">'+money(t.collected)+'</b><span>Collected</span></div><div class="stat"><b style="color:var(--warn)">'+money(t.outstanding)+'</b><span>Outstanding</span></div><div class="stat"><b>'+money(t.outstandingCod)+'</b><span>of which COD to collect</span></div></div>'
+   +'<div class="sec"><h3>Website orders</h3><div class="kv"><span>Total orders</span><span>'+o.total+'</span></div><div class="kv"><span>Pending review</span><span>'+o.pending+'</span></div><div class="kv"><span>Approved</span><span>'+o.approved+'</span></div><div class="kv"><span>Rejected</span><span>'+o.rejected+'</span></div><div class="kv"><span>Cancelled</span><span>'+o.cancelled+'</span></div><div class="kv"><span>POST / COD</span><span>'+o.post+' / '+o.cod+'</span></div></div>'
+   +'<div class="sec"><h3>Where sales come from</h3>'+bars(a.sources,"total",function(r){return money(r.total)+' · '+r.n})+'</div>'
+   +'<div class="sec"><h3>Sales by variant</h3>'+bars(a.variants,"revenue",function(r){return money(r.revenue)+' · '+r.units+' pcs'})+'</div>'
+   +'<div class="sec"><h3>Sales by size</h3>'+bars(a.sizes,"revenue",function(r){return money(r.revenue)+' · '+r.units+' pcs'})+'</div>'
+   +'<div class="sec"><h3>Sales per day</h3>'+(days.length?'<div class="dgrid">'+days.map(function(d){return '<i title="'+esc(d.date)+' '+money(d.total)+'" style="height:'+Math.max(3,Math.round(d.total/mx*100))+'%"></i>'}).join("")+'</div><div class="hint" style="display:flex;justify-content:space-between"><span>'+esc(days[0].date)+'</span><span>'+esc(days[days.length-1].date)+'</span></div>':'<div class="hint">No sales in this period.</div>')+'</div>'
+   +'<div class="sec"><h3>Top customers</h3>'+(a.topCustomers.length?a.topCustomers.map(function(c){return '<div class="kv"><span>'+esc(c.name)+'</span><span>'+money(c.total)+' · '+c.orders+' order'+(c.orders===1?"":"s")+'</span></div>'}).join(""):'<div class="hint">No customer profiles in this period.</div>')+'</div>'
+   +'<div class="sec"><h3>Notes</h3><div class="kv"><span>Discounts given</span><span>'+money(t.discount)+'</span></div><div class="kv"><span>Shipping charged</span><span>'+money(t.shipping)+'</span></div><div class="kv"><span>Cancelled sales (not counted)</span><span>'+t.cancelled+'</span></div><div class="note">Only approved website orders and manual sales are counted. Pending, rejected and cancelled orders are not sales. Money not yet received (including COD not collected) is shown as Outstanding, not Collected.</div></div>';
+  paintSync();
+}
 
 /* ---------- boot ---------- */
 window.__zhAdmin={S:S,sync:sync,start:start};
