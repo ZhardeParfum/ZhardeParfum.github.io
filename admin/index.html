@@ -109,8 +109,8 @@ a{color:var(--gold2)}
 .spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 
-.tabs{display:flex;gap:6px;max-width:780px;margin:8px auto 0}
-.tab{flex:1;border:1px solid var(--line);background:var(--card);border-radius:12px 12px 0 0;padding:9px 2px;min-height:42px;color:var(--mut);font-weight:600;font-size:12.5px}
+.tabs{display:flex;gap:6px;max-width:780px;margin:8px auto 0;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;border:1px solid var(--line);background:var(--card);border-radius:12px 12px 0 0;padding:9px 12px;min-height:42px;color:var(--mut);font-weight:600;font-size:13px;white-space:nowrap}
 .tab.on{background:var(--bg);color:var(--gold2);border-color:var(--gold);border-bottom-color:var(--bg)}
 .who{font-size:12px;color:var(--mut);white-space:nowrap}
 .who b{color:var(--gold2);font-weight:600}
@@ -133,6 +133,9 @@ a{color:var(--gold2)}
 .lbl2{display:block;margin:10px 0 4px;color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
 .rm{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--bad);font-size:18px}
 .hint{font-size:12.5px;color:var(--mut)}
+.void{text-decoration:line-through;opacity:.55}
+.bad2{color:var(--bad)}
+.ok2{color:var(--ok)}
 textarea.inp{min-height:64px;resize:vertical}
 .pbar{height:8px;border-radius:6px;background:linear-gradient(90deg,var(--gold),var(--gold2));margin-top:5px;min-width:2px}
 .brow{padding:8px 0;border-bottom:1px dashed #2b2723}.brow:last-child{border-bottom:0}
@@ -175,6 +178,8 @@ textarea.inp{min-height:64px;resize:vertical}
     <button class="tab" data-tab="sales" type="button">Sales</button>
     <button class="tab" data-tab="cust" type="button">Customers</button>
     <button class="tab" data-tab="inv" type="button">Inventory</button>
+    <button class="tab" data-tab="exp" type="button">Expenses</button>
+    <button class="tab" data-tab="fb" type="button">Feedback</button>
     <button class="tab" data-tab="an" type="button">Analytics</button>
   </div></div>
   <div class="wrap">
@@ -196,6 +201,18 @@ textarea.inp{min-height:64px;resize:vertical}
       <div class="hd"><h2>Customers</h2><button class="btn gold sm" id="newcust" type="button">+ New customer</button></div>
       <input class="inp" id="cq" type="search" placeholder="Search name, phone or customer ID" autocomplete="off">
       <div class="list" id="clist" style="margin-top:10px"></div>
+    </div>
+    <div id="vExp" hidden>
+      <div class="hd"><h2>Expenses</h2><button class="btn gold sm" id="newexp" type="button">+ Add expense</button></div>
+      <div class="stats" id="estats" style="grid-template-columns:repeat(3,1fr)"></div>
+      <div class="chips" id="echips"></div>
+      <select class="inp" id="ecat" aria-label="Category" style="width:100%;margin-bottom:10px"></select>
+      <div class="list" id="elist"></div>
+    </div>
+    <div id="vFb" hidden>
+      <div class="hd"><h2>Feedback</h2><button class="btn gold sm" id="newfb" type="button">+ New feedback</button></div>
+      <div class="sec" id="favg"></div>
+      <div class="list" id="flist"></div>
     </div>
     <div id="vAn" hidden>
       <div class="hd"><h2>Analytics</h2><span class="hint" id="anhint"></span></div>
@@ -234,7 +251,7 @@ var METHODS=["DuitNow QR","Cash","Bank Transfer","COD"];
 var FILTERS=[["all","All Orders"],["pending","Pending Review"],["approved","Approved"],["rejected","Rejected"],["cancelled","Cancelled"],["attn","Needs Attention"],["post","POST Orders"],["cod","COD Orders"]];
 var SFILTERS=[["all","All"],["website","Website"],["manual","Manual"],["unpaid","Unpaid"],["cancelled","Cancelled"]];
 var PRICES={"10":12,"30":35,"100":100}, SETP=89, BUNDLES={"3,0":5,"0,2":10,"0,3":25,"1,1":10};
-var S={orders:[],sales:[],cust:[],custLoaded:false,an:null,period:"month",from:"",to:"",cq:"",openCust:null,inv:null,tab:"orders",filter:"all",q:"",sf:"all",sq:"",last:null,err:"",busy:false,open:null,openSale:null,receipts:{},timer:null,zoom:1,viewing:null,msg:"",dirty:{sales:true,inv:true,cust:true,an:true},name:""};
+var S={exps:[],cats:[],expP:"month",expC:"all",fb:[],fbAvg:[],orders:[],sales:[],cust:[],custLoaded:false,an:null,period:"month",from:"",to:"",cq:"",openCust:null,inv:null,tab:"orders",filter:"all",q:"",sf:"all",sq:"",last:null,err:"",busy:false,open:null,openSale:null,receipts:{},timer:null,zoom:1,viewing:null,msg:"",dirty:{sales:true,inv:true,cust:true,an:true,exp:true,fb:true},name:""};
 var $=function(id){return document.getElementById(id)};
 
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -262,7 +279,7 @@ function api(body){
 function showLogin(msg){$("app").hidden=true;$("login").hidden=false;$("lerr").textContent=msg||"";$("pass").value=""}
 function signOut(msg,noCall){
   var t=token();if(t&&!noCall){try{fetch(API,{method:"POST",body:JSON.stringify({action:"logout",token:t})}).catch(function(){})}catch(e){}}
-  setSession("");clearInterval(S.timer);S.timer=null;S.orders=[];S.sales=[];S.inv=null;S.cust=[];S.custLoaded=false;S.an=null;S.receipts={};S.open=null;S.openSale=null;S.name="";closeDetail();closeForm();showLogin(msg||"");
+  setSession("");clearInterval(S.timer);S.timer=null;S.orders=[];S.sales=[];S.inv=null;S.cust=[];S.custLoaded=false;S.an=null;S.exps=[];S.fb=[];S.fbAvg=[];S.receipts={};S.open=null;S.openSale=null;S.name="";closeDetail();closeForm();showLogin(msg||"");
 }
 $("lform").addEventListener("submit",function(e){
   e.preventDefault();var b=$("lbtn");b.disabled=true;b.textContent="Signing in…";$("lerr").textContent="";
@@ -277,18 +294,21 @@ $("logout").addEventListener("click",function(){signOut("")});
 /* ---------- tabs + sync ---------- */
 function start(){
   S.name=savedName();$("who").innerHTML=S.name?'Signed in: <b>'+esc(S.name)+'</b>':"";
-  $("login").hidden=true;$("app").hidden=false;S.filter="all";S.q="";$("q").value="";S.tab="orders";S.dirty={sales:true,inv:true,cust:true,an:true};showTab("orders");
+  $("login").hidden=true;$("app").hidden=false;S.filter="all";S.q="";$("q").value="";S.tab="orders";S.dirty={sales:true,inv:true,cust:true,an:true,exp:true,fb:true};showTab("orders");
   sync(false);clearInterval(S.timer);S.timer=setInterval(function(){if(document.visibilityState!=="hidden")sync(true)},POLL);
 }
 function showTab(t){
-  S.tab=t;var ids={orders:"vOrders",sales:"vSales",cust:"vCust",inv:"vInv",an:"vAn"};
+  S.tab=t;var ids={orders:"vOrders",sales:"vSales",cust:"vCust",inv:"vInv",exp:"vExp",fb:"vFb",an:"vAn"};
   Object.keys(ids).forEach(function(k){$(ids[k]).hidden=k!==t});
   document.querySelectorAll(".tab").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-tab")===t)});
-  $("subt").textContent={orders:"Website Orders",sales:"Sales",cust:"Customers",inv:"Inventory",an:"Analytics"}[t];
+  $("subt").textContent={orders:"Website Orders",sales:"Sales",cust:"Customers",inv:"Inventory",exp:"Expenses",fb:"Feedback",an:"Analytics"}[t];
   if(t==="sales"){renderSales();if(S.dirty.sales)loadSales()}
   if(t==="inv"){renderInv();if(S.dirty.inv)loadInv()}
   if(t==="cust"){renderCust();if(S.dirty.cust)loadCust()}
+  if(t==="exp"){renderExp();if(S.dirty.exp)loadExp()}
+  if(t==="fb"){renderFb();if(S.dirty.fb)loadFb()}
   if(t==="an"){renderAn();if(S.dirty.an)loadAn()}
+  var tb=document.querySelector('.tab[data-tab="'+t+'"]');if(tb&&tb.scrollIntoView)try{tb.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}
 }
 $("tabs").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(b)showTab(b.getAttribute("data-tab"))});
 function setSync(t,c){var b=$("sync");b.textContent=t;b.className="sync "+c}
@@ -302,13 +322,15 @@ function sync(silent){
   if(S.tab==="inv")jobs.push(api({action:"inventory",token:token()}).then(function(r){S.inv=r;S.dirty.inv=false}));
   if(S.tab==="cust")jobs.push(api({action:"customers",token:token()}).then(function(r){S.cust=r.customers||[];S.custLoaded=true;S.dirty.cust=false}));
   if(S.tab==="an")jobs.push(api(anBody()).then(function(r){S.an=r;S.dirty.an=false}));
+  if(S.tab==="exp")jobs.push(api({action:"expenses",token:token()}).then(function(r){S.exps=r.expenses||[];S.cats=r.categories||[];S.dirty.exp=false}));
+  if(S.tab==="fb")jobs.push(api({action:"feedback",token:token()}).then(function(r){S.fb=r.feedback||[];S.fbAvg=r.averages||[];S.dirty.fb=false}));
   return Promise.all(jobs).then(function(){S.last=myTime();S.err=""}).catch(fail).then(function(){S.busy=false;renderAll();paintSync()});
 }
 function loadSales(){return api({action:"sales",token:token()}).then(function(r){S.sales=r.sales||[];S.dirty.sales=false;renderSales()}).catch(function(e){fail(e);renderAll();paintSync()})}
 function loadInv(){return api({action:"inventory",token:token()}).then(function(r){S.inv=r;S.dirty.inv=false;renderInv()}).catch(function(e){fail(e);renderAll();paintSync()})}
-function renderAll(){render();if(S.tab==="sales")renderSales();if(S.tab==="inv")renderInv();if(S.tab==="cust")renderCust();if(S.tab==="an")renderAn()}
+function renderAll(){render();if(S.tab==="sales")renderSales();if(S.tab==="inv")renderInv();if(S.tab==="cust")renderCust();if(S.tab==="exp")renderExp();if(S.tab==="fb")renderFb();if(S.tab==="an")renderAn()}
 $("sync").addEventListener("click",function(){sync(false)});
-$("refresh").addEventListener("click",function(){S.dirty={sales:true,inv:true,cust:true,an:true};sync(false).then(function(){if(!S.err)toast("Updated")})});
+$("refresh").addEventListener("click",function(){S.dirty={sales:true,inv:true,cust:true,an:true,exp:true,fb:true};sync(false).then(function(){if(!S.err)toast("Updated")})});
 $("bretry").addEventListener("click",function(){sync(false)});
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&token()&&!$("app").hidden)sync(true)});
 function banner(){var b=$("banner");if(S.err){b.hidden=false;$("bmsg").textContent="Sync failed: "+S.err+" Showing the last data received."}else b.hidden=true}
@@ -371,7 +393,7 @@ function renderLive(){
    +(o.check&&o.check!=="OK"?'<div class="warnbox">'+esc(o.check)+'</div>':'')+(!o.hasReceipt?'<div class="warnbox">Receipt image not received yet.</div>':'')
    +'<div class="kv" style="margin-top:6px"><span>Payment status</span><span><select class="inp" id="paysel" aria-label="Payment status">'+PAY.map(function(p){return '<option'+(p===o.payment?" selected":"")+'>'+esc(p)+'</option>'}).join("")+'</select></span></div>'+payby+actions+'</div>';
 }
-function closeDetail(){S.open=null;S.openSale=null;S.openCust=null;$("detail").hidden=true;$("sheet").innerHTML=""}
+function closeDetail(){S.open=null;S.openSale=null;S.openCust=null;S.openExp=null;S.openFb=null;$("detail").hidden=true;$("sheet").innerHTML=""}
 function copyText(t){
   function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(a)}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(fb)}else fb();toast("Copied "+t);
@@ -381,7 +403,7 @@ function review(body,okMsg){
   document.querySelectorAll("#dlive button,#paysel").forEach(function(b){b.disabled=true});
   return api(Object.assign({action:"review",token:token(),master:o.master},body)).then(function(r){
     o.review=r.status;if(r.payment)o.payment=r.payment;if(r.decidedAt!==undefined)o.decidedAt=r.decidedAt;if(r.reason!==undefined)o.reason=r.reason;if(r.by!==undefined)o.by=r.by;if(r.payBy!==undefined)o.payBy=r.payBy;
-    S.dirty={sales:true,inv:true,cust:true,an:true};toast(r.already?"Already "+r.status.toLowerCase():okMsg);render();renderLive();
+    S.dirty={sales:true,inv:true,cust:true,an:true,exp:true,fb:true};toast(r.already?"Already "+r.status.toLowerCase():okMsg);render();renderLive();
   }).catch(function(e){if(e.message!=="AUTH"){S.msg=e.message;toast(e.message,true);renderLive()}});
 }
 $("sheet").addEventListener("click",function(e){
@@ -487,7 +509,7 @@ $("sheet").addEventListener("click",function(e){
     var why=prompt("Cancel sale "+s.saleNo+"?\nReason (optional):","");if(why===null)return;
     var back=confirm("Return the items to stock?\nOK = return to stock\nCancel = do NOT return");
     t.disabled=true;
-    api({action:"salecancel",token:token(),saleNo:s.saleNo,reason:why,restock:back}).then(function(){S.dirty={sales:true,inv:true,cust:true,an:true};toast("Sale cancelled"+(back?" · stock returned":""));closeDetail();return loadSales()}).catch(function(er){t.disabled=false;if(er.message!=="AUTH"){$("smsg").innerHTML='<div class="warnbox">'+esc(er.message)+'</div>'}});
+    api({action:"salecancel",token:token(),saleNo:s.saleNo,reason:why,restock:back}).then(function(){S.dirty={sales:true,inv:true,cust:true,an:true,exp:true,fb:true};toast("Sale cancelled"+(back?" · stock returned":""));closeDetail();return loadSales()}).catch(function(er){t.disabled=false;if(er.message!=="AUTH"){$("smsg").innerHTML='<div class="warnbox">'+esc(er.message)+'</div>'}});
   }
 });
 $("sheet").addEventListener("change",function(e){
@@ -574,7 +596,7 @@ function openSaleForm(){
     var body={action:"addsale",token:token(),rid:f.rid,customer:name,phone:$("nPhone").value,date:$("nDate").value,items:items,payment:$("nPay").value,method:$("nMethod").value,note:$("nNote").value};
     if($("nTotal").value!=="")body.total=Number($("nTotal").value);
     b.disabled=true;b.textContent="Saving…";
-    api(body).then(function(r){S.dirty={sales:true,inv:true,cust:true,an:true};toast("Sale saved: "+r.saleNo);closeDetail();if(S.tab!=="sales")showTab("sales");else loadSales();loadInv()}).catch(function(x){b.disabled=false;b.textContent="Save sale";if(x.message!=="AUTH"){er.textContent=x.message;er.hidden=false}});
+    api(body).then(function(r){S.dirty={sales:true,inv:true,cust:true,an:true,exp:true,fb:true};toast("Sale saved: "+r.saleNo);closeDetail();if(S.tab!=="sales")showTab("sales");else loadSales();loadInv()}).catch(function(x){b.disabled=false;b.textContent="Save sale";if(x.message!=="AUTH"){er.textContent=x.message;er.hidden=false}});
   });
 }
 $("newsale").addEventListener("click",openSaleForm);
@@ -640,7 +662,7 @@ function openAssign(saleNo){
    +'<div class="sec"><div class="hint">Sale '+esc(s.saleNo)+' · '+esc(s.customer)+' · '+money(s.total)+'</div><label class="lbl2" for="asQ">Find an existing customer</label><input class="inp" id="asQ" type="search" placeholder="Name or phone" autocomplete="off"><div id="asList">'+list("")+'</div></div>'
    +'<div class="sec"><h3>Or create a new customer</h3><input class="inp" id="asName" type="text" placeholder="Name" maxlength="60" value="'+esc(s.customer)+'"><input class="inp" id="asPhone" type="tel" inputmode="tel" placeholder="Phone (optional)" style="margin-top:6px"><div class="warnbox" id="asErr" hidden></div><div class="row"><button class="btn gold" id="asNew" type="button">Create and assign</button></div></div>');
   S.openSale=null;
-  function done(r){S.dirty={sales:true,inv:true,cust:true,an:true};toast("Customer assigned");return Promise.all([loadSales(),loadCust()]).then(function(){closeDetail();openSale(saleNo)})}
+  function done(r){S.dirty={sales:true,inv:true,cust:true,an:true,exp:true,fb:true};toast("Customer assigned");return Promise.all([loadSales(),loadCust()]).then(function(){closeDetail();openSale(saleNo)})}
   function fail3(x){if(x.message!=="AUTH"){$("asErr").textContent=x.message;$("asErr").hidden=false}}
   $("asQ").addEventListener("input",function(){$("asList").innerHTML=list(this.value)});
   $("asList").addEventListener("click",function(e){var b=e.target.closest("[data-pick]");if(!b)return;api({action:"assigncustomer",token:token(),saleNo:saleNo,customerId:b.getAttribute("data-pick")}).then(done).catch(fail3)});
@@ -670,16 +692,136 @@ function renderAn(){
   $("anhint").textContent=(a.from||a.to)?(a.from||"…")+" → "+(a.to||"today"):"All time";
   var t=a.totals,o=a.orders;
   var days=a.daily,mx=0;days.forEach(function(d){if(d.total>mx)mx=d.total});
-  $("anbody").innerHTML='<div class="bigstat"><div class="stat"><b>'+money(t.total)+'</b><span>Sales ('+t.sales+')</span></div><div class="stat"><b style="color:var(--ok)">'+money(t.collected)+'</b><span>Collected</span></div><div class="stat"><b style="color:var(--warn)">'+money(t.outstanding)+'</b><span>Outstanding</span></div><div class="stat"><b>'+money(t.outstandingCod)+'</b><span>of which COD to collect</span></div></div>'
+  var pf=t.profit;
+  $("anbody").innerHTML='<div class="bigstat" style="grid-template-columns:1fr"><div class="stat"><b class="'+(pf>=0?"ok2":"bad2")+'" style="font-size:26px">'+money(pf)+'</b><span>Profit = collected − expenses ('+money(t.collected)+' − '+money(t.expenses)+')</span></div></div><div class="bigstat"><div class="stat"><b>'+money(t.total)+'</b><span>Sales ('+t.sales+')</span></div><div class="stat"><b style="color:var(--ok)">'+money(t.collected)+'</b><span>Collected</span></div><div class="stat"><b style="color:var(--warn)">'+money(t.outstanding)+'</b><span>Outstanding</span></div><div class="stat"><b>'+money(t.outstandingCod)+'</b><span>of which COD to collect</span></div></div>'
    +'<div class="sec"><h3>Website orders</h3><div class="kv"><span>Total orders</span><span>'+o.total+'</span></div><div class="kv"><span>Pending review</span><span>'+o.pending+'</span></div><div class="kv"><span>Approved</span><span>'+o.approved+'</span></div><div class="kv"><span>Rejected</span><span>'+o.rejected+'</span></div><div class="kv"><span>Cancelled</span><span>'+o.cancelled+'</span></div><div class="kv"><span>POST / COD</span><span>'+o.post+' / '+o.cod+'</span></div></div>'
+   +'<div class="sec"><h3>Expenses by category</h3>'+bars((a.expensesByCategory||[]).map(function(x){return{name:x.name,amount:x.amount}}),"amount",function(r){return money(r.amount)})+'<div class="kv"><span>If all outstanding money is collected</span><span>'+money(t.potentialProfit)+'</span></div></div>'
    +'<div class="sec"><h3>Where sales come from</h3>'+bars(a.sources,"total",function(r){return money(r.total)+' · '+r.n})+'</div>'
    +'<div class="sec"><h3>Sales by variant</h3>'+bars(a.variants,"revenue",function(r){return money(r.revenue)+' · '+r.units+' pcs'})+'</div>'
    +'<div class="sec"><h3>Sales by size</h3>'+bars(a.sizes,"revenue",function(r){return money(r.revenue)+' · '+r.units+' pcs'})+'</div>'
    +'<div class="sec"><h3>Sales per day</h3>'+(days.length?'<div class="dgrid">'+days.map(function(d){return '<i title="'+esc(d.date)+' '+money(d.total)+'" style="height:'+Math.max(3,Math.round(d.total/mx*100))+'%"></i>'}).join("")+'</div><div class="hint" style="display:flex;justify-content:space-between"><span>'+esc(days[0].date)+'</span><span>'+esc(days[days.length-1].date)+'</span></div>':'<div class="hint">No sales in this period.</div>')+'</div>'
    +'<div class="sec"><h3>Top customers</h3>'+(a.topCustomers.length?a.topCustomers.map(function(c){return '<div class="kv"><span>'+esc(c.name)+'</span><span>'+money(c.total)+' · '+c.orders+' order'+(c.orders===1?"":"s")+'</span></div>'}).join(""):'<div class="hint">No customer profiles in this period.</div>')+'</div>'
-   +'<div class="sec"><h3>Notes</h3><div class="kv"><span>Discounts given</span><span>'+money(t.discount)+'</span></div><div class="kv"><span>Shipping charged</span><span>'+money(t.shipping)+'</span></div><div class="kv"><span>Cancelled sales (not counted)</span><span>'+t.cancelled+'</span></div><div class="note">Only approved website orders and manual sales are counted. Pending, rejected and cancelled orders are not sales. Money not yet received (including COD not collected) is shown as Outstanding, not Collected.</div></div>';
+   +'<div class="sec"><h3>Notes</h3><div class="kv"><span>Discounts given</span><span>'+money(t.discount)+'</span></div><div class="kv"><span>Shipping charged</span><span>'+money(t.shipping)+'</span></div><div class="kv"><span>Cancelled sales (not counted)</span><span>'+t.cancelled+'</span></div><div class="note">Only approved website orders and manual sales are counted. Pending, rejected and cancelled orders are not sales. Money not yet received (including COD not collected) is shown as Outstanding, not Collected. Profit counts only money collected, minus expenses recorded in the same period.</div></div>';
   paintSync();
 }
+
+
+/* ---------- EXPENSES ---------- */
+var CATS_DEFAULT=["Fragrance oil","Alcohol & fixatives","Bottles","Sticker","Box","Marketing","Shipping","Other"];
+function loadExp(){return api({action:"expenses",token:token()}).then(function(r){S.exps=r.expenses||[];S.cats=r.categories||[];S.dirty.exp=false;renderExp()}).catch(function(e){fail(e);renderAll();paintSync()})}
+function expRange(){var p=S.expP;if(p==="all")return["",""];if(p==="last")return periodRange("last");return periodRange("month")}
+function renderExp(){
+  banner();var cats=S.cats.length?S.cats:CATS_DEFAULT,r=expRange();
+  $("ecat").innerHTML='<option value="all">All categories</option>'+cats.map(function(c){return '<option'+(S.expC===c?" selected":"")+'>'+esc(c)+'</option>'}).join("");
+  $("echips").innerHTML=[["month","This month"],["last","Last month"],["all","All time"]].map(function(p){return '<button class="chip'+(S.expP===p[0]?" on":"")+'" data-ep="'+p[0]+'" type="button">'+p[1]+'</button>'}).join("");
+  var rows=S.exps.filter(function(x){return(!r[0]||x.date>=r[0])&&(!r[1]||x.date<=r[1])&&(S.expC==="all"||x.category===S.expC)});
+  var act=rows.filter(function(x){return x.status!=="Voided"}),tot=act.reduce(function(a,x){return a+x.amount},0);
+  var byc={};act.forEach(function(x){byc[x.category]=(byc[x.category]||0)+x.amount});var top=Object.keys(byc).sort(function(a,b){return byc[b]-byc[a]})[0];
+  $("estats").innerHTML=[["Total",money(tot)],["Records",act.length],["Biggest",top?esc(top):"—"]].map(function(x){return '<div class="stat"><b style="font-size:15px">'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
+  $("elist").innerHTML=rows.length?rows.map(function(x){var v=x.status==="Voided";return '<button class="card" type="button" data-e="'+esc(x.id)+'"><div class="r1"><b'+(v?' class="void"':'')+'>'+esc(x.item)+'</b><span class="tag">'+esc(x.category)+'</span></div><div class="r2">'+esc(x.date)+(x.qty?" · "+esc(x.qty):"")+(x.notes?" · "+esc(x.notes):"")+'</div><div class="r3"><span class="amt'+(v?' void':'')+'">'+money(x.amount)+'</span>'+(v?'<span class="tag rejected">Voided</span>':'')+'</div></button>'}).join(""):'<div class="empty">'+(S.exps.length?"No expenses in this period.":(S.dirty.exp?"Loading…":"No expenses yet."))+'</div>';
+  paintSync();
+}
+$("echips").addEventListener("click",function(e){var b=e.target.closest("[data-ep]");if(b){S.expP=b.getAttribute("data-ep");renderExp()}});
+$("ecat").addEventListener("change",function(){S.expC=this.value;renderExp()});
+$("elist").addEventListener("click",function(e){var c=e.target.closest("[data-e]");if(c)openExp(c.getAttribute("data-e"))});
+function expBy(id){for(var i=0;i<S.exps.length;i++)if(S.exps[i].id===id)return S.exps[i];return null}
+function openExp(id){
+  var x=expBy(id);if(!x)return;S.openExp=id;S.open=null;S.openSale=null;S.openCust=null;var v=x.status==="Voided";
+  $("sheet").innerHTML='<div class="sh"><h2>Expense</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div><div class="sec"><div class="idrow main"><span class="lbl">'+esc(x.id)+'</span><b'+(v?' class="void"':'')+'>'+money(x.amount)+'</b></div>'
+   +'<div class="kv"><span>Item</span><span>'+esc(x.item)+'</span></div><div class="kv"><span>Category</span><span>'+esc(x.category)+'</span></div><div class="kv"><span>Date</span><span>'+esc(x.date)+'</span></div>'+(x.qty?'<div class="kv"><span>Quantity</span><span>'+esc(x.qty)+'</span></div>':'')+(x.notes?'<div class="kv"><span>Notes</span><span>'+esc(x.notes)+'</span></div>':'')+'<div class="kv"><span>Recorded by</span><span>'+esc(x.by)+'</span></div>'
+   +(v?'<div class="warnbox">Voided by '+esc(x.voidedBy)+(x.voidReason?": "+esc(x.voidReason):"")+'. It is kept for the record but not counted.</div>':'<div class="row"><button class="btn" data-eact="edit" type="button">Edit</button><button class="btn bad" data-eact="void" type="button">Void</button></div><div class="note">Voiding keeps the record but stops it counting in profit.</div>')+'<div id="emsg"></div></div>';
+  $("detail").hidden=false;
+}
+$("sheet").addEventListener("click",function(e){
+  var b=e.target.closest("[data-eact]");if(!b||!S.openExp)return;var x=expBy(S.openExp);if(!x)return;
+  if(b.getAttribute("data-eact")==="edit")openExpForm(x);
+  else{var why=prompt("Void expense "+x.item+" ("+money(x.amount)+")?\nReason (optional):","");if(why===null)return;b.disabled=true;
+    api({action:"expensevoid",token:token(),id:x.id,reason:why}).then(function(){S.dirty.exp=true;S.dirty.an=true;toast("Expense voided");closeDetail();return loadExp()}).catch(function(er){b.disabled=false;if(er.message!=="AUTH")$("emsg").innerHTML='<div class="warnbox">'+esc(er.message)+'</div>'})}
+});
+function openExpForm(x){
+  var cats=S.cats.length?S.cats:CATS_DEFAULT,rq=x?"":rid();x=x||{};
+  openForm('<div class="sh"><h2>'+(x.id?"Edit expense":"Add expense")+'</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div><div class="sec">'
+   +'<label class="lbl2" for="xDate">Date</label><input class="inp" id="xDate" type="date" max="'+myDate()+'" value="'+esc(x.date||myDate())+'">'
+   +'<label class="lbl2" for="xCat">Category</label><select class="inp" id="xCat">'+cats.map(function(c){return '<option'+(x.category===c?" selected":"")+'>'+esc(c)+'</option>'}).join("")+'</select>'
+   +'<label class="lbl2" for="xItem">What was bought</label><input class="inp" id="xItem" type="text" maxlength="120" placeholder="e.g. Botol 30ml" value="'+esc(x.item||"")+'">'
+   +'<label class="lbl2" for="xQty">Quantity (optional)</label><input class="inp" id="xQty" type="text" maxlength="60" placeholder="e.g. 25 botol" value="'+esc(x.qty||"")+'">'
+   +'<label class="lbl2" for="xAmt">Amount (RM)</label><input class="inp" id="xAmt" type="number" inputmode="decimal" step="0.01" min="0" value="'+(x.amount||"")+'">'
+   +'<label class="lbl2" for="xNote">Notes (optional)</label><input class="inp" id="xNote" type="text" maxlength="200" value="'+esc(x.notes||"")+'">'
+   +'<div class="warnbox" id="xErr" hidden></div><div class="row"><button class="btn gold" id="xSave" type="button">Save</button></div></div>');
+  $("xSave").addEventListener("click",function(){
+    var b=this,er=$("xErr");er.hidden=true;var amt=Number($("xAmt").value);
+    if($("xItem").value.trim().length<2){er.textContent="Please describe what was bought.";er.hidden=false;return}
+    if(!(amt>0)){er.textContent="Amount must be more than 0.";er.hidden=false;return}
+    b.disabled=true;b.textContent="Saving…";
+    api({action:"expensesave",token:token(),id:x.id||"",rid:rq,date:$("xDate").value,category:$("xCat").value,item:$("xItem").value,qty:$("xQty").value,amount:amt,notes:$("xNote").value}).then(function(){S.dirty.exp=true;S.dirty.an=true;toast("Expense saved");closeDetail();return loadExp()}).catch(function(z){b.disabled=false;b.textContent="Save";if(z.message!=="AUTH"){er.textContent=z.message;er.hidden=false}});
+  });
+}
+$("newexp").addEventListener("click",function(){openExpForm(null)});
+
+/* ---------- FEEDBACK ---------- */
+var FBV=[["ember","Ember"],["solace","Solace"],["azure","Azure"],["elysian","Elysian"],["dulcette","Dulcette"],["bombshell","Bombshell"],["sovereign","Sovereign"],["florea","Floréa"],["baccarat","Baccarat"]];
+function loadFb(){return api({action:"feedback",token:token()}).then(function(r){S.fb=r.feedback||[];S.fbAvg=r.averages||[];S.dirty.fb=false;renderFb()}).catch(function(e){fail(e);renderAll();paintSync()})}
+function sc(v){return v===null||v===undefined?"–":v}
+function renderFb(){
+  banner();
+  $("favg").innerHTML='<h3>Average scores by variant (out of 10)</h3>'+(S.fbAvg.length?S.fbAvg.map(function(a){return '<div class="kv"><span>'+esc(a.variant)+' <small class="hint">('+a.count+')</small></span><span>Projection '+sc(a.projection)+' · Longevity '+sc(a.longevity)+'</span></div>'}).join(""):'<div class="hint">No scores yet.</div>');
+  $("flist").innerHTML=S.fb.length?S.fb.map(function(f){var v=f.status==="Voided";
+    return '<button class="card" type="button" data-f="'+esc(f.id)+'"'+(v?' style="opacity:.55"':'')+'><div class="r1"><b>'+esc(f.customer)+'</b><span class="tag">'+esc(f.id)+'</span></div><div class="r2">'+f.ratings.map(function(r){return esc(r.variant)+" · P "+sc(r.projection)+" · L "+sc(r.longevity)}).join("<br>")+(f.note?(f.ratings.length?"<br>":"")+esc(f.note):"")+'</div><div class="date">'+esc(f.date)+(f.by?" · by "+esc(f.by):"")+(v?" · Voided":"")+'</div></button>'}).join(""):'<div class="empty">'+(S.dirty.fb?"Loading…":"No feedback yet.")+'</div>';
+  paintSync();
+}
+function fbBy(id){for(var i=0;i<S.fb.length;i++)if(S.fb[i].id===id)return S.fb[i];return null}
+$("flist").addEventListener("click",function(e){var c=e.target.closest("[data-f]");if(c)openFb(c.getAttribute("data-f"))});
+function openFb(id){
+  var f=fbBy(id);if(!f)return;S.openFb=id;S.open=null;S.openSale=null;S.openCust=null;S.openExp=null;var v=f.status==="Voided";
+  $("sheet").innerHTML='<div class="sh"><h2>Feedback</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div><div class="sec"><div class="idrow main"><span class="lbl">'+esc(f.id)+'</span><b>'+esc(f.customer)+'</b></div><div class="kv"><span>Date</span><span>'+esc(f.date)+'</span></div><div class="kv"><span>Recorded by</span><span>'+esc(f.by)+'</span></div></div>'
+   +(f.ratings.length?'<div class="sec"><h3>Scores</h3>'+f.ratings.map(function(r){return '<div class="it"><span>'+esc(r.variant)+'<small>Projection '+sc(r.projection)+' · Longevity '+sc(r.longevity)+(r.comment?" · "+esc(r.comment):"")+'</small></span></div>'}).join("")+'</div>':'')
+   +(f.note?'<div class="sec"><h3>Note</h3>'+esc(f.note)+'</div>':'')
+   +(v?'<div class="warnbox">This feedback is voided and not counted in the averages.</div>':'<div class="row"><button class="btn bad" data-fact="void" type="button">Void this feedback</button></div>')+'<div id="fmsg"></div>';
+  $("detail").hidden=false;
+}
+$("sheet").addEventListener("click",function(e){
+  var b=e.target.closest("[data-fact]");if(!b||!S.openFb)return;var f=fbBy(S.openFb);if(!f)return;
+  var why=prompt("Void feedback "+f.id+"?\nReason (optional):","");if(why===null)return;b.disabled=true;
+  api({action:"feedbackvoid",token:token(),id:f.id,reason:why}).then(function(){S.dirty.fb=true;toast("Feedback voided");closeDetail();return loadFb()}).catch(function(er){b.disabled=false;if(er.message!=="AUTH")$("fmsg").innerHTML='<div class="warnbox">'+esc(er.message)+'</div>'});
+});
+function openFbForm(){
+  if(!S.custLoaded){loadCust().then(function(){openFbForm()});return}
+  var f={rid:rid(),rows:[]},custNames=S.cust.map(function(c){return c.name});
+  openForm('<div class="sh"><h2>New feedback</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div><div class="sec">'
+   +'<label class="lbl2" for="fName">Customer name</label><input class="inp" id="fName" type="text" list="fNames" maxlength="60" placeholder="Name" autocomplete="off"><datalist id="fNames">'+custNames.map(function(n){return '<option value="'+esc(n)+'">'}).join("")+'</datalist>'
+   +'<div class="hint" id="fLink"></div>'
+   +'<label class="lbl2" for="fDate">Date</label><input class="inp" id="fDate" type="date" max="'+myDate()+'" value="'+myDate()+'">'
+   +'<label class="lbl2">Scores (0–10)</label><div id="fRows"></div><div class="row"><button class="btn sm" id="fAdd" type="button">+ Add variant</button></div><div id="fBought"></div>'
+   +'<label class="lbl2" for="fNote">General note (optional)</label><textarea class="inp" id="fNote" maxlength="500"></textarea>'
+   +'<div class="warnbox" id="fErr" hidden></div><div class="row"><button class="btn gold" id="fSave" type="button">Save feedback</button></div></div>');
+  var cust=null;
+  function used(){return f.rows.map(function(r){return r.slug})}
+  function paint(){
+    $("fRows").innerHTML=f.rows.map(function(r,i){return '<div class="sec" style="margin:6px 0" data-i="'+i+'"><div class="frow"><select class="inp fv" aria-label="Variant">'+FBV.map(function(v){return '<option value="'+v[0]+'"'+(v[0]===r.slug?" selected":"")+'>'+v[1]+'</option>'}).join("")+'</select><button class="rm" type="button" data-frm="'+i+'" aria-label="Remove">×</button></div>'
+      +'<div class="frow"><input class="inp fp" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="Projection /10" value="'+esc(r.p)+'"><input class="inp fl" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="Longevity /10" value="'+esc(r.l)+'"></div><input class="inp fc" type="text" maxlength="300" placeholder="Comment" value="'+esc(r.c)+'"></div>'}).join("");
+    var bought=[];if(cust){var seen={};S.sales.forEach(function(s){if(s.customerId===cust.id&&s.status!=="Cancelled")s.items.forEach(function(it){FBV.forEach(function(v){if(v[1]===it.variant&&!seen[v[0]]){seen[v[0]]=1;bought.push(v)}})})})}
+    bought=bought.filter(function(v){return used().indexOf(v[0])<0});
+    $("fBought").innerHTML=bought.length?'<div class="hint" style="margin-top:8px">'+esc(cust.name)+' bought:</div><div class="chips">'+bought.map(function(v){return '<button class="chip" data-fb="'+v[0]+'" type="button">+ '+v[1]+'</button>'}).join("")+'</div>':'';
+  }
+  function free(){for(var i=0;i<FBV.length;i++)if(used().indexOf(FBV[i][0])<0)return FBV[i][0];return""}
+  function addRow(slug){slug=slug||free();if(!slug)return;f.rows.push({slug:slug,p:"",l:"",c:""});paint()}
+  addRow("ember");
+  $("fName").addEventListener("input",function(){var n=this.value.trim().toLowerCase();cust=null;S.cust.forEach(function(c){if(c.name.toLowerCase()===n)cust=c});$("fLink").textContent=cust?"Linked to "+cust.name+" ("+cust.id+")":"";if(cust&&S.dirty.sales)loadSales().then(paint);else paint()});
+  $("fRows").addEventListener("change",function(e){var r=e.target.closest("[data-i]");if(r&&e.target.classList.contains("fv")){f.rows[+r.getAttribute("data-i")].slug=e.target.value}});
+  $("fRows").addEventListener("input",function(e){var r=e.target.closest("[data-i]");if(!r)return;var x=f.rows[+r.getAttribute("data-i")];if(e.target.classList.contains("fp"))x.p=e.target.value;if(e.target.classList.contains("fl"))x.l=e.target.value;if(e.target.classList.contains("fc"))x.c=e.target.value});
+  $("fRows").addEventListener("click",function(e){var b=e.target.closest("[data-frm]");if(b){f.rows.splice(+b.getAttribute("data-frm"),1);paint()}});
+  $("fAdd").addEventListener("click",function(){addRow()});
+  $("fBought").addEventListener("click",function(e){var b=e.target.closest("[data-fb]");if(b)addRow(b.getAttribute("data-fb"))});
+  $("fSave").addEventListener("click",function(){
+    var b=this,er=$("fErr");er.hidden=true;var name=$("fName").value.replace(/\s+/g," ").trim();
+    if(name.length<2){er.textContent="Please enter the customer name.";er.hidden=false;return}
+    var body={action:"feedbacksave",token:token(),rid:f.rid,customer:name,date:$("fDate").value,note:$("fNote").value,ratings:f.rows.map(function(r){return{slug:r.slug,projection:r.p,longevity:r.l,comment:r.c}})};
+    if(cust)body.customerId=cust.id;
+    b.disabled=true;b.textContent="Saving…";
+    api(body).then(function(r){S.dirty.fb=true;toast("Feedback saved: "+r.id);closeDetail();return loadFb()}).catch(function(x){b.disabled=false;b.textContent="Save feedback";if(x.message!=="AUTH"){er.textContent=x.message;er.hidden=false}});
+  });
+}
+$("newfb").addEventListener("click",openFbForm);
 
 /* ---------- boot ---------- */
 window.__zhAdmin={S:S,sync:sync,start:start};
