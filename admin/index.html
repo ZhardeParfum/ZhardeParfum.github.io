@@ -442,7 +442,7 @@ $("viewer").addEventListener("click",function(e){
 });
 function fileBase(o){return String(o.orderNo).replace(/[^A-Za-z0-9\-]/g,"")}
 function saveBlobUrl(url,name){var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a)}
-function downloadImage(o){getReceipt(o).then(function(u){saveBlobUrl(u,fileBase(o)+"-Receipt."+(u.indexOf("image/png")>0?"png":"jpg"))}).catch(function(){toast("Could not load receipt")})}
+function downloadImage(o){(o._url?Promise.resolve(o._url):getReceipt(o)).then(function(u){saveBlobUrl(u,fileBase(o)+"-Receipt."+(u.indexOf("image/png")>0?"png":"jpg"))}).catch(function(){toast("Could not load receipt")})}
 function loadJsPdf(){
   if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve();
   return new Promise(function(res,rej){var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=res;s.onerror=function(){rej(new Error("Could not load the PDF tool. Check your internet."))};document.head.appendChild(s)});
@@ -718,7 +718,7 @@ function renderExp(){
   var act=rows.filter(function(x){return x.status!=="Voided"}),tot=act.reduce(function(a,x){return a+x.amount},0);
   var byc={};act.forEach(function(x){byc[x.category]=(byc[x.category]||0)+x.amount});var top=Object.keys(byc).sort(function(a,b){return byc[b]-byc[a]})[0];
   $("estats").innerHTML=[["Total",money(tot)],["Records",act.length],["Biggest",top?esc(top):"—"]].map(function(x){return '<div class="stat"><b style="font-size:15px">'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
-  $("elist").innerHTML=rows.length?rows.map(function(x){var v=x.status==="Voided";return '<button class="card" type="button" data-e="'+esc(x.id)+'"><div class="r1"><b'+(v?' class="void"':'')+'>'+esc(x.item)+'</b><span class="tag">'+esc(x.category)+'</span></div><div class="r2">'+esc(x.date)+(x.qty?" · "+esc(x.qty):"")+(x.notes?" · "+esc(x.notes):"")+'</div><div class="r3"><span class="amt'+(v?' void':'')+'">'+money(x.amount)+'</span>'+(v?'<span class="tag rejected">Voided</span>':'')+'</div></button>'}).join(""):'<div class="empty">'+(S.exps.length?"No expenses in this period.":(S.dirty.exp?"Loading…":"No expenses yet."))+'</div>';
+  $("elist").innerHTML=rows.length?rows.map(function(x){var v=x.status==="Voided";return '<button class="card" type="button" data-e="'+esc(x.id)+'"><div class="r1"><b'+(v?' class="void"':'')+'>'+esc(x.item)+(x.hasReceipt?' 📎':'')+'</b><span class="tag">'+esc(x.category)+'</span></div><div class="r2">'+esc(x.date)+(x.qty?" · "+esc(x.qty):"")+(x.notes?" · "+esc(x.notes):"")+'</div><div class="r3"><span class="amt'+(v?' void':'')+'">'+money(x.amount)+'</span>'+(v?'<span class="tag rejected">Voided</span>':'')+'</div></button>'}).join(""):'<div class="empty">'+(S.exps.length?"No expenses in this period.":(S.dirty.exp?"Loading…":"No expenses yet."))+'</div>';
   paintSync();
 }
 $("echips").addEventListener("click",function(e){var b=e.target.closest("[data-ep]");if(b){S.expP=b.getAttribute("data-ep");renderExp()}});
@@ -729,18 +729,21 @@ function openExp(id){
   var x=expBy(id);if(!x)return;S.openExp=id;S.open=null;S.openSale=null;S.openCust=null;var v=x.status==="Voided";
   $("sheet").innerHTML='<div class="sh"><h2>Expense</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div><div class="sec"><div class="idrow main"><span class="lbl">'+esc(x.id)+'</span><b'+(v?' class="void"':'')+'>'+money(x.amount)+'</b></div>'
    +'<div class="kv"><span>Item</span><span>'+esc(x.item)+'</span></div><div class="kv"><span>Category</span><span>'+esc(x.category)+'</span></div><div class="kv"><span>Date</span><span>'+esc(x.date)+'</span></div>'+(x.qty?'<div class="kv"><span>Quantity</span><span>'+esc(x.qty)+'</span></div>':'')+(x.notes?'<div class="kv"><span>Notes</span><span>'+esc(x.notes)+'</span></div>':'')+'<div class="kv"><span>Recorded by</span><span>'+esc(x.by)+'</span></div>'
-   +(v?'<div class="warnbox">Voided by '+esc(x.voidedBy)+(x.voidReason?": "+esc(x.voidReason):"")+'. It is kept for the record but not counted.</div>':'<div class="row"><button class="btn" data-eact="edit" type="button">Edit</button><button class="btn bad" data-eact="void" type="button">Void</button></div><div class="note">Voiding keeps the record but stops it counting in profit.</div>')+'<div id="emsg"></div></div>';
+   +(x.hasReceipt?'<div class="row"><button class="btn gold" data-eact="receipt" type="button">View receipt 📎</button></div>':'')+(v?'<div class="warnbox">Voided by '+esc(x.voidedBy)+(x.voidReason?": "+esc(x.voidReason):"")+'. It is kept for the record but not counted.</div>':'<div class="row"><button class="btn" data-eact="edit" type="button">Edit</button><button class="btn bad" data-eact="void" type="button">Void</button></div><div class="note">Voiding keeps the record but stops it counting in profit.</div>')+'<div id="emsg"></div></div>';
   $("detail").hidden=false;
 }
 $("sheet").addEventListener("click",function(e){
   var b=e.target.closest("[data-eact]");if(!b||!S.openExp)return;var x=expBy(S.openExp);if(!x)return;
-  if(b.getAttribute("data-eact")==="edit")openExpForm(x);
+  var ea=b.getAttribute("data-eact");
+  if(ea==="edit")openExpForm(x);
+  else if(ea==="receipt")viewExpReceipt(x,b);
   else{var why=prompt("Void expense "+x.item+" ("+money(x.amount)+")?\nReason (optional):","");if(why===null)return;b.disabled=true;
     api({action:"expensevoid",token:token(),id:x.id,reason:why}).then(function(){S.dirty.exp=true;S.dirty.an=true;toast("Expense voided");closeDetail();return loadExp()}).catch(function(er){b.disabled=false;if(er.message!=="AUTH")$("emsg").innerHTML='<div class="warnbox">'+esc(er.message)+'</div>'})}
 });
 function openExpForm(x){
-  var cats=S.cats.length?S.cats:CATS_DEFAULT,rq=x?"":rid();x=x||{};
+  var cats=S.cats.length?S.cats:CATS_DEFAULT,rq=x?"":rid(),f={receipt:null};x=x||{};
   openForm('<div class="sh"><h2>'+(x.id?"Edit expense":"Add expense")+'</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div><div class="sec">'
+   +'<div class="sec" style="margin:0 0 6px;background:var(--card2)"><h3>Scan a receipt</h3><input id="xFile" type="file" accept="image/*,application/pdf" hidden><div class="row" style="margin-top:0"><button class="btn gold" id="xScan" type="button">📷 Scan receipt (photo or PDF)</button></div><div id="xPrev"></div><div id="xScanMsg"></div><div class="note">'+(x.hasReceipt?'A receipt is already attached. Scanning another replaces it. ':'')+'The details are read for you to check. Nothing is saved until you press Save.</div></div>'
    +'<label class="lbl2" for="xDate">Date</label><input class="inp" id="xDate" type="date" max="'+myDate()+'" value="'+esc(x.date||myDate())+'">'
    +'<label class="lbl2" for="xCat">Category</label><select class="inp" id="xCat">'+cats.map(function(c){return '<option'+(x.category===c?" selected":"")+'>'+esc(c)+'</option>'}).join("")+'</select>'
    +'<label class="lbl2" for="xItem">What was bought</label><input class="inp" id="xItem" type="text" maxlength="120" placeholder="e.g. Botol 30ml" value="'+esc(x.item||"")+'">'
@@ -748,15 +751,69 @@ function openExpForm(x){
    +'<label class="lbl2" for="xAmt">Amount (RM)</label><input class="inp" id="xAmt" type="number" inputmode="decimal" step="0.01" min="0" value="'+(x.amount||"")+'">'
    +'<label class="lbl2" for="xNote">Notes (optional)</label><input class="inp" id="xNote" type="text" maxlength="200" value="'+esc(x.notes||"")+'">'
    +'<div class="warnbox" id="xErr" hidden></div><div class="row"><button class="btn gold" id="xSave" type="button">Save</button></div></div>');
+
+  function live(){return !!($("xScan")&&$("xScanMsg")&&$("xPrev"))}
+  function msg(html){if(live())$("xScanMsg").innerHTML=html}
+  function prev(){if(!live())return;var r=f.receipt;$("xPrev").innerHTML=r?'<div class="frow" style="margin-top:8px">'+(r.mime==="application/pdf"?'<div class="tag">📄 PDF attached</div>':'<img src="data:'+r.mime+';base64,'+r.data+'" alt="Receipt" style="max-height:120px;max-width:45%;border-radius:8px;border:1px solid var(--line);background:#f7f2e8">')+'<button class="btn sm" id="xRm" type="button">Remove</button></div>':'';
+    var rm=$("xRm");if(rm)rm.onclick=function(){f.receipt=null;prev();msg("")}}
+  function fill(id,val){var el=$(id);if(el&&val!==""&&val!==null&&val!==undefined){el.value=val;return true}return false}
+  $("xScan").addEventListener("click",function(){$("xFile").click()});
+  $("xFile").addEventListener("change",function(){
+    var file=this.files&&this.files[0];if(!file)return;var inpEl=this;
+    $("xScan").disabled=true;$("xScan").textContent="Reading receipt…";msg('<div class="hint">Preparing the file…</div>');
+    prepReceipt(file).then(function(rc){
+      if(!live())return;f.receipt=rc;prev();msg('<div class="hint">Reading the receipt… this can take a few seconds.</div>');
+      return api({action:"expensescan",token:token(),mime:rc.mime,data:rc.data}).then(function(p){
+        if(!live())return;var got=[];if(fill("xDate",p.date))got.push("date");if(p.amount!==null&&p.amount!==undefined&&fill("xAmt",p.amount))got.push("amount");
+        if(p.item&&fill("xItem",p.item))got.push("shop");
+        if(p.category){var sel=$("xCat");for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===p.category||sel.options[i].text===p.category){sel.value=sel.options[i].value;got.push("category")}}
+        var low=p.amount!==null&&p.amountConfidence==="low";
+        msg((got.length?'<div class="hint ok2" role="status">Read from the receipt: '+got.join(", ")+'. Please check everything before saving.</div>':'<div class="warnbox">The receipt was attached but nothing could be read. Please type the details.</div>')+(low?'<div class="warnbox">The amount is a best guess. Please check it.</div>':'')+(p.text?'<details style="margin-top:6px"><summary class="hint">What was read</summary><pre style="white-space:pre-wrap;font-size:12px;color:var(--mut)">'+esc(p.text)+'</pre></details>':''));
+      });
+    }).catch(function(e){if(e.message==="AUTH"||!live())return;msg('<div class="warnbox" role="alert">'+esc(e.message)+(f.receipt?" The receipt is still attached; you can fill in the details yourself.":"")+'</div>')}).then(function(){var sb=$("xScan");if(sb){sb.disabled=false;sb.textContent="📷 Scan receipt (photo or PDF)"}try{inpEl.value=""}catch(e){}});
+  });
   $("xSave").addEventListener("click",function(){
     var b=this,er=$("xErr");er.hidden=true;var amt=Number($("xAmt").value);
     if($("xItem").value.trim().length<2){er.textContent="Please describe what was bought.";er.hidden=false;return}
     if(!(amt>0)){er.textContent="Amount must be more than 0.";er.hidden=false;return}
     b.disabled=true;b.textContent="Saving…";
-    api({action:"expensesave",token:token(),id:x.id||"",rid:rq,date:$("xDate").value,category:$("xCat").value,item:$("xItem").value,qty:$("xQty").value,amount:amt,notes:$("xNote").value}).then(function(){S.dirty.exp=true;S.dirty.an=true;toast("Expense saved");closeDetail();return loadExp()}).catch(function(z){b.disabled=false;b.textContent="Save";if(z.message!=="AUTH"){er.textContent=z.message;er.hidden=false}});
+    api({action:"expensesave",token:token(),id:x.id||"",rid:rq,date:$("xDate").value,category:$("xCat").value,item:$("xItem").value,qty:$("xQty").value,amount:amt,notes:$("xNote").value,receipt:f.receipt||undefined}).then(function(){S.dirty.exp=true;S.dirty.an=true;var d0=$("xDate").value,c0=$("xCat").value,er0=expRange();if((er0[0]&&d0<er0[0])||(er0[1]&&d0>er0[1]))S.expP="all";if(S.expC!=="all"&&S.expC!==c0)S.expC="all";toast("Expense saved");closeDetail();return loadExp()}).catch(function(z){b.disabled=false;b.textContent="Save";if(z.message!=="AUTH"){er.textContent=z.message;er.hidden=false}});
   });
 }
 $("newexp").addEventListener("click",function(){openExpForm(null)});
+
+
+/* ---------- receipt file preparation (photo is shrunk first so it uploads fast) ---------- */
+var MAXB=1.9*1024*1024;
+function readB64(file){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){var s=String(r.result||"");res(s.slice(s.indexOf(",")+1))};r.onerror=function(){rej(new Error("The file could not be read."))};r.readAsDataURL(file)})}
+function shrink(file){
+  return new Promise(function(res,rej){
+    var url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){try{
+      var w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,k=Math.min(1,1600/Math.max(w,h)),c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+      var g=c.getContext&&c.getContext("2d");if(!g){URL.revokeObjectURL(url);return rej(new Error("nocanvas"))}
+      g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+      var d=c.toDataURL("image/jpeg",.82);if(d.length*0.75>MAXB)d=c.toDataURL("image/jpeg",.6);URL.revokeObjectURL(url);res(d.slice(d.indexOf(",")+1))}catch(e){URL.revokeObjectURL(url);rej(e)}};
+    im.onerror=function(){URL.revokeObjectURL(url);rej(new Error("nodecode"))};im.src=url;
+  });
+}
+function prepReceipt(file){
+  var t=String(file.type||"").toLowerCase(),n=String(file.name||"").toLowerCase();
+  if(t==="application/pdf"||/\.pdf$/.test(n)){if(file.size>MAXB)return Promise.reject(new Error("This PDF is too large (max 2 MB). Try a smaller PDF or take a photo instead."));return readB64(file).then(function(d){return{mime:"application/pdf",data:d,name:file.name}})}
+  if(t.indexOf("image/")!==0&&!/\.(jpe?g|png|heic|heif)$/.test(n))return Promise.reject(new Error("Please choose a photo (JPG or PNG) or a PDF."));
+  return shrink(file).then(function(d){return{mime:"image/jpeg",data:d,name:file.name}},function(){
+    if((t==="image/jpeg"||t==="image/png")&&file.size<=MAXB)return readB64(file).then(function(d){return{mime:t,data:d,name:file.name}});
+    throw new Error("This photo could not be prepared. Please choose a JPG or PNG under 2 MB, or a PDF.");
+  });
+}
+function viewExpReceipt(x,btn){
+  btn.disabled=true;
+  api({action:"expensereceipt",token:token(),id:x.id}).then(function(r){
+    var u="data:"+r.mime+";base64,"+r.data;
+    if(r.mime==="application/pdf"){saveBlobUrl(u,x.id+"-receipt.pdf");toast("PDF downloaded: "+x.id+"-receipt.pdf")}
+    else{S.viewing={orderNo:x.id,_url:u};S.zoom=1;$("vimg").src=u;zoomTo(1);$("viewer").hidden=false}
+  }).catch(function(e){if(e.message!=="AUTH")toast(e.message,true)}).then(function(){btn.disabled=false});
+}
 
 /* ---------- FEEDBACK ---------- */
 var FBV=[["ember","Ember"],["solace","Solace"],["azure","Azure"],["elysian","Elysian"],["dulcette","Dulcette"],["bombshell","Bombshell"],["sovereign","Sovereign"],["florea","Floréa"],["baccarat","Baccarat"]];
