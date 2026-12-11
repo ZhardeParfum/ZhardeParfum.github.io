@@ -203,7 +203,7 @@ textarea.inp{min-height:64px;resize:vertical}
       <div class="list" id="clist" style="margin-top:10px"></div>
     </div>
     <div id="vExp" hidden>
-      <div class="hd"><h2>Expenses</h2><button class="btn gold sm" id="newexp" type="button">+ Add expense</button></div>
+      <div class="hd"><h2>Expenses</h2><span style="display:flex;gap:6px"><button class="btn sm" id="elabels" type="button">Labels</button><button class="btn gold sm" id="newexp" type="button">+ Add expense</button></span></div>
       <div class="stats" id="estats" style="grid-template-columns:repeat(3,1fr)"></div>
       <div class="chips" id="echips"></div>
       <select class="inp" id="ecat" aria-label="Category" style="width:100%;margin-bottom:10px"></select>
@@ -718,7 +718,7 @@ function renderExp(){
   var act=rows.filter(function(x){return x.status!=="Voided"}),tot=act.reduce(function(a,x){return a+x.amount},0);
   var byc={};act.forEach(function(x){byc[x.category]=(byc[x.category]||0)+x.amount});var top=Object.keys(byc).sort(function(a,b){return byc[b]-byc[a]})[0];
   $("estats").innerHTML=[["Total",money(tot)],["Records",act.length],["Biggest",top?esc(top):"—"]].map(function(x){return '<div class="stat"><b style="font-size:15px">'+x[1]+'</b><span>'+x[0]+'</span></div>'}).join("");
-  $("elist").innerHTML=rows.length?rows.map(function(x){var v=x.status==="Voided";return '<button class="card" type="button" data-e="'+esc(x.id)+'"><div class="r1"><b'+(v?' class="void"':'')+'>'+esc(x.item)+(x.hasReceipt?' 📎':'')+'</b><span class="tag">'+esc(x.category)+'</span></div><div class="r2">'+esc(x.date)+(x.qty?" · "+esc(x.qty):"")+(x.notes?" · "+esc(x.notes):"")+'</div><div class="r3"><span class="amt'+(v?' void':'')+'">'+money(x.amount)+'</span>'+(v?'<span class="tag rejected">Voided</span>':'')+'</div></button>'}).join(""):'<div class="empty">'+(S.exps.length?"No expenses in this period.":(S.dirty.exp?"Loading…":"No expenses yet."))+'</div>';
+  $("elist").innerHTML=rows.length?rows.map(function(x){var v=x.status==="Voided";return '<button class="card" type="button" data-e="'+esc(x.id)+'"><div class="r1"><b'+(v?' class="void"':'')+'>'+esc(x.item)+(x.hasReceipt?' 📎':'')+'</b><span class="tag">'+esc(x.category)+'</span></div><div class="r2">'+esc(x.date)+(x.qty?" · "+esc(x.qty):"")+(x.groupCount>1?" · receipt of "+x.groupCount+" items":"")+(x.notes?" · "+esc(x.notes):"")+'</div><div class="r3"><span class="amt'+(v?' void':'')+'">'+money(x.amount)+'</span>'+(v?'<span class="tag rejected">Voided</span>':'')+'</div></button>'}).join(""):'<div class="empty">'+(S.exps.length?"No expenses in this period.":(S.dirty.exp?"Loading…":"No expenses yet."))+'</div>';
   paintSync();
 }
 $("echips").addEventListener("click",function(e){var b=e.target.closest("[data-ep]");if(b){S.expP=b.getAttribute("data-ep");renderExp()}});
@@ -729,7 +729,7 @@ function openExp(id){
   var x=expBy(id);if(!x)return;S.openExp=id;S.open=null;S.openSale=null;S.openCust=null;var v=x.status==="Voided";
   $("sheet").innerHTML='<div class="sh"><h2>Expense</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div><div class="sec"><div class="idrow main"><span class="lbl">'+esc(x.id)+'</span><b'+(v?' class="void"':'')+'>'+money(x.amount)+'</b></div>'
    +'<div class="kv"><span>Item</span><span>'+esc(x.item)+'</span></div><div class="kv"><span>Category</span><span>'+esc(x.category)+'</span></div><div class="kv"><span>Date</span><span>'+esc(x.date)+'</span></div>'+(x.qty?'<div class="kv"><span>Quantity</span><span>'+esc(x.qty)+'</span></div>':'')+(x.notes?'<div class="kv"><span>Notes</span><span>'+esc(x.notes)+'</span></div>':'')+'<div class="kv"><span>Recorded by</span><span>'+esc(x.by)+'</span></div>'
-   +(x.hasReceipt?'<div class="row"><button class="btn gold" data-eact="receipt" type="button">View receipt 📎</button></div>':'')+(v?'<div class="warnbox">Voided by '+esc(x.voidedBy)+(x.voidReason?": "+esc(x.voidReason):"")+'. It is kept for the record but not counted.</div>':'<div class="row"><button class="btn" data-eact="edit" type="button">Edit</button><button class="btn bad" data-eact="void" type="button">Void</button></div><div class="note">Voiding keeps the record but stops it counting in profit.</div>')+'<div id="emsg"></div></div>';
+   +(x.groupCount>1?'<div class="kv"><span>Receipt</span><span>one of '+x.groupCount+' items ('+esc(x.group)+')</span></div>':'')+(x.hasReceipt?'<div class="row"><button class="btn gold" data-eact="receipt" type="button">View receipt 📎</button></div>':'')+(v?'<div class="warnbox">Voided by '+esc(x.voidedBy)+(x.voidReason?": "+esc(x.voidReason):"")+'. It is kept for the record but not counted.</div>':'<div class="row"><button class="btn" data-eact="edit" type="button">Edit</button><button class="btn bad" data-eact="void" type="button">Void</button></div>'+(x.groupCount>1?'<div class="row"><button class="btn bad" data-eact="voidgroup" type="button">Void the whole receipt ('+x.groupCount+' items)</button></div>':'')+'<div class="note">Voiding keeps the record but stops it counting in profit.</div>')+'<div id="emsg"></div></div>';
   $("detail").hidden=false;
 }
 $("sheet").addEventListener("click",function(e){
@@ -737,18 +737,21 @@ $("sheet").addEventListener("click",function(e){
   var ea=b.getAttribute("data-eact");
   if(ea==="edit")openExpForm(x);
   else if(ea==="receipt")viewExpReceipt(x,b);
+  else if(ea==="voidgroup"){var w2=prompt("Void ALL "+x.groupCount+" items of this receipt?\nReason (optional):","");if(w2===null)return;b.disabled=true;
+    api({action:"expensevoid",token:token(),id:x.id,group:true,reason:w2}).then(function(r){S.dirty.exp=true;S.dirty.an=true;toast("Receipt voided ("+r.count+" items)");closeDetail();return loadExp()}).catch(function(er){b.disabled=false;if(er.message!=="AUTH")$("emsg").innerHTML='<div class="warnbox">'+esc(er.message)+'</div>'})}
   else{var why=prompt("Void expense "+x.item+" ("+money(x.amount)+")?\nReason (optional):","");if(why===null)return;b.disabled=true;
     api({action:"expensevoid",token:token(),id:x.id,reason:why}).then(function(){S.dirty.exp=true;S.dirty.an=true;toast("Expense voided");closeDetail();return loadExp()}).catch(function(er){b.disabled=false;if(er.message!=="AUTH")$("emsg").innerHTML='<div class="warnbox">'+esc(er.message)+'</div>'})}
 });
 function openExpForm(x){
-  var cats=S.cats.length?S.cats:CATS_DEFAULT,rq=x?"":rid(),f={receipt:null};x=x||{};
+  var cats=S.cats.length?S.cats:CATS_DEFAULT,rq=x?"":rid(),f={receipt:null,items:null,total:null};x=x||{};
   openForm('<div class="sh"><h2>'+(x.id?"Edit expense":"Add expense")+'</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div><div class="sec">'
    +'<div class="sec" style="margin:0 0 6px;background:var(--card2)"><h3>Scan a receipt</h3><input id="xFile" type="file" accept="image/*,application/pdf" hidden><div class="row" style="margin-top:0"><button class="btn gold" id="xScan" type="button">📷 Scan receipt (photo or PDF)</button></div><div id="xPrev"></div><div id="xScanMsg"></div><div class="note">'+(x.hasReceipt?'A receipt is already attached. Scanning another replaces it. ':'')+'The details are read for you to check. Nothing is saved until you press Save.</div></div>'
    +'<label class="lbl2" for="xDate">Date</label><input class="inp" id="xDate" type="date" max="'+myDate()+'" value="'+esc(x.date||myDate())+'">'
-   +'<label class="lbl2" for="xCat">Category</label><select class="inp" id="xCat">'+cats.map(function(c){return '<option'+(x.category===c?" selected":"")+'>'+esc(c)+'</option>'}).join("")+'</select>'
+   +'<div id="xSingle"><label class="lbl2" for="xCat">Category</label><select class="inp" id="xCat">'+cats.map(function(c){return '<option'+(x.category===c?" selected":"")+'>'+esc(c)+'</option>'}).join("")+'</select>'
    +'<label class="lbl2" for="xItem">What was bought</label><input class="inp" id="xItem" type="text" maxlength="120" placeholder="e.g. Botol 30ml" value="'+esc(x.item||"")+'">'
    +'<label class="lbl2" for="xQty">Quantity (optional)</label><input class="inp" id="xQty" type="text" maxlength="60" placeholder="e.g. 25 botol" value="'+esc(x.qty||"")+'">'
    +'<label class="lbl2" for="xAmt">Amount (RM)</label><input class="inp" id="xAmt" type="number" inputmode="decimal" step="0.01" min="0" value="'+(x.amount||"")+'">'
+   +'</div><div id="xItems"></div>'
    +'<label class="lbl2" for="xNote">Notes (optional)</label><input class="inp" id="xNote" type="text" maxlength="200" value="'+esc(x.notes||"")+'">'
    +'<div class="warnbox" id="xErr" hidden></div><div class="row"><button class="btn gold" id="xSave" type="button">Save</button></div></div>');
 
@@ -757,6 +760,33 @@ function openExpForm(x){
   function prev(){if(!live())return;var r=f.receipt;$("xPrev").innerHTML=r?'<div class="frow" style="margin-top:8px">'+(r.mime==="application/pdf"?'<div class="tag">📄 PDF attached</div>':'<img src="data:'+r.mime+';base64,'+r.data+'" alt="Receipt" style="max-height:120px;max-width:45%;border-radius:8px;border:1px solid var(--line);background:#f7f2e8">')+'<button class="btn sm" id="xRm" type="button">Remove</button></div>':'';
     var rm=$("xRm");if(rm)rm.onclick=function(){f.receipt=null;prev();msg("")}}
   function fill(id,val){var el=$(id);if(el&&val!==""&&val!==null&&val!==undefined){el.value=val;return true}return false}
+
+  function recon(){
+    var tot=0;(f.items||[]).forEach(function(it){tot+=Number(it.amount)||0});tot=Math.round(tot*100)/100;
+    var el=$("xRecon");if(!el)return;var d=f.total===null?null:Math.round((f.total-tot)*100)/100,h='Items add up to <b>'+money(tot)+'</b>';
+    if(d===null)h+=' · receipt total not read';else if(Math.abs(d)<0.005)h+=' · <span class="ok2">matches the receipt total ('+money(f.total)+')</span>';
+    else if(d>0)h+=' · receipt total is <b>'+money(f.total)+'</b> · <span style="color:var(--warn)">'+money(d)+' not accounted for</span> <button class="btn sm" id="xDiff" type="button">Add it as "Other charges"</button>';
+    else h+=' · <span class="bad2">more than the receipt total ('+money(f.total)+') by '+money(-d)+'</span>';
+    el.innerHTML=h;var b=$("xDiff");if(b)b.onclick=function(){f.items.push({label:"Other charges (shipping, tax)",category:"Other",qty:"",amount:String(d),original:""});paintItems()};
+  }
+  function paintItems(){
+    var box=$("xItems"),single=$("xSingle");if(!box||!single)return;
+    if(!f.items){box.innerHTML="";single.hidden=false;return}
+    single.hidden=true;
+    box.innerHTML='<div class="sec" style="background:var(--card2)"><h3>Items on this receipt ('+f.items.length+')</h3><div class="hint" style="margin-bottom:6px">Each item is saved as its own expense with its own label.</div>'
+     +f.items.map(function(it,i){return '<div class="sec" style="margin:6px 0" data-li="'+i+'"><div class="frow"><input class="inp li-l" type="text" maxlength="120" placeholder="Label" value="'+esc(it.label)+'"><select class="inp li-c" style="max-width:160px" aria-label="Category">'+cats.map(function(c){return '<option'+(it.category===c?" selected":"")+'>'+esc(c)+'</option>'}).join("")+'</select></div>'
+       +'<div class="frow"><input class="inp li-q" type="text" maxlength="60" placeholder="Qty" value="'+esc(it.qty)+'" style="max-width:90px"><input class="inp li-a" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Amount RM" value="'+esc(it.amount)+'"><button class="rm" type="button" data-lrm="'+i+'" aria-label="Remove item">×</button></div>'
+       +(it.original?'<div class="hint">Receipt says: '+esc(it.original)+'</div>':'')+(!Number(it.amount)?'<div class="hint bad2">Amount not read: please type it.</div>':'')+'</div>'}).join("")
+     +'<div class="row"><button class="btn sm" id="xAddItem" type="button">+ Add item</button><button class="btn sm" id="xOne" type="button">Save as ONE expense instead</button></div><div id="xRecon" class="note" style="font-size:13px;color:var(--tx)"></div></div>';
+    recon();
+    $("xAddItem").onclick=function(){f.items.push({label:"",category:"Other",qty:"",amount:"",original:""});paintItems()};
+    $("xOne").onclick=function(){var tot=0;f.items.forEach(function(it){tot+=Number(it.amount)||0});f.items=null;paintItems();fill("xAmt",f.total!==null?f.total:Math.round(tot*100)/100)};
+  }
+  if($("xItems")){
+    $("xItems").addEventListener("input",function(e){var r=e.target.closest("[data-li]");if(!r)return;var it=f.items[+r.getAttribute("data-li")];if(e.target.classList.contains("li-l"))it.label=e.target.value;if(e.target.classList.contains("li-q"))it.qty=e.target.value;if(e.target.classList.contains("li-a")){it.amount=e.target.value;recon()}});
+    $("xItems").addEventListener("change",function(e){var r=e.target.closest("[data-li]");if(r&&e.target.classList.contains("li-c"))f.items[+r.getAttribute("data-li")].category=e.target.value});
+    $("xItems").addEventListener("click",function(e){var b=e.target.closest("[data-lrm]");if(b){f.items.splice(+b.getAttribute("data-lrm"),1);if(!f.items.length)f.items=null;paintItems()}});
+  }
   $("xScan").addEventListener("click",function(){$("xFile").click()});
   $("xFile").addEventListener("change",function(){
     var file=this.files&&this.files[0];if(!file)return;var inpEl=this;
@@ -767,13 +797,24 @@ function openExpForm(x){
         if(!live())return;var got=[];if(fill("xDate",p.date))got.push("date");if(p.amount!==null&&p.amount!==undefined&&fill("xAmt",p.amount))got.push("amount");
         if(p.item&&fill("xItem",p.item))got.push("shop");
         if(p.category){var sel=$("xCat");for(var i=0;i<sel.options.length;i++)if(sel.options[i].value===p.category||sel.options[i].text===p.category){sel.value=sel.options[i].value;got.push("category")}}
+        if(!x.id&&p.items&&p.items.length){f.items=p.items.map(function(it){return{label:it.label,category:it.category,qty:it.qty||"",amount:it.amount?String(it.amount):"",original:it.original||""}});f.total=(p.amount!==null&&p.amount!==undefined)?p.amount:null;paintItems()}
         var low=p.amount!==null&&p.amountConfidence==="low";
-        msg((got.length?'<div class="hint ok2" role="status">Read from the receipt: '+got.join(", ")+'. Please check everything before saving.</div>':'<div class="warnbox">The receipt was attached but nothing could be read. Please type the details.</div>')+(low?'<div class="warnbox">The amount is a best guess. Please check it.</div>':'')+(p.text?'<details style="margin-top:6px"><summary class="hint">What was read</summary><pre style="white-space:pre-wrap;font-size:12px;color:var(--mut)">'+esc(p.text)+'</pre></details>':''));
+        msg((p.items&&p.items.length&&!x.id?'<div class="hint ok2" role="status">Found '+p.items.length+' items on this receipt and named them from your Labels list. Check each one below.</div>':'')+(got.length&&!(p.items&&p.items.length&&!x.id)?'<div class="hint ok2" role="status">Read from the receipt: '+got.join(", ")+'. Please check everything before saving.</div>':(p.items&&p.items.length&&!x.id?'':'<div class="warnbox">The receipt was attached but nothing could be read. Please type the details.</div>'))+(low&&!f.items?'<div class="warnbox">The amount is a best guess. Please check it.</div>':'')+(p.text?'<details style="margin-top:6px"><summary class="hint">What was read</summary><pre style="white-space:pre-wrap;font-size:12px;color:var(--mut)">'+esc(p.text)+'</pre></details>':''));
       });
     }).catch(function(e){if(e.message==="AUTH"||!live())return;msg('<div class="warnbox" role="alert">'+esc(e.message)+(f.receipt?" The receipt is still attached; you can fill in the details yourself.":"")+'</div>')}).then(function(){var sb=$("xScan");if(sb){sb.disabled=false;sb.textContent="📷 Scan receipt (photo or PDF)"}try{inpEl.value=""}catch(e){}});
   });
   $("xSave").addEventListener("click",function(){
-    var b=this,er=$("xErr");er.hidden=true;var amt=Number($("xAmt").value);
+    var b=this,er=$("xErr");er.hidden=true;
+    if(f.items){
+      var lines=[];for(var i=0;i<f.items.length;i++){var it=f.items[i],a=Number(it.amount);
+        if(String(it.label).trim().length<2){er.textContent="Item "+(i+1)+": please type a label.";er.hidden=false;return}
+        if(!(a>0)){er.textContent="Item "+(i+1)+" ("+it.label+"): the amount must be more than 0.";er.hidden=false;return}
+        lines.push({item:String(it.label).trim(),category:it.category,qty:it.qty,amount:a,notes:it.original||""})}
+      b.disabled=true;b.textContent="Saving…";var d1=$("xDate").value;
+      api({action:"expensesave",token:token(),rid:rq,date:d1,lines:lines,receipt:f.receipt||undefined}).then(function(r){S.dirty.exp=true;S.dirty.an=true;var er0=expRange();if((er0[0]&&d1<er0[0])||(er0[1]&&d1>er0[1]))S.expP="all";S.expC="all";toast("Saved "+r.count+" items · "+money(r.total));closeDetail();return loadExp()}).catch(function(z){b.disabled=false;b.textContent="Save";if(z.message!=="AUTH"){er.textContent=z.message;er.hidden=false}});
+      return;
+    }
+    var amt=Number($("xAmt").value);
     if($("xItem").value.trim().length<2){er.textContent="Please describe what was bought.";er.hidden=false;return}
     if(!(amt>0)){er.textContent="Amount must be more than 0.";er.hidden=false;return}
     b.disabled=true;b.textContent="Saving…";
@@ -814,6 +855,35 @@ function viewExpReceipt(x,btn){
     else{S.viewing={orderNo:x.id,_url:u};S.zoom=1;$("vimg").src=u;zoomTo(1);$("viewer").hidden=false}
   }).catch(function(e){if(e.message!=="AUTH")toast(e.message,true)}).then(function(){btn.disabled=false});
 }
+
+
+/* ---------- LABELS: how names on receipts become labels in Expenses ---------- */
+S.labels=[];
+function openLabels(){
+  api({action:"aliases",token:token()}).then(function(r){
+    S.labels=r.labels||[];
+    openForm('<div class="sh"><h2>Receipt labels</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div><div class="sec"><div class="hint">When a scanned receipt contains the name on the left, it is saved under the label on the right. Names are matched whatever the capital letters.</div>'
+     +(S.labels.length?S.labels.map(function(l,i){return '<div class="it"><span>'+esc(l.match)+' → <b>'+esc(l.label)+'</b><small>'+esc(l.category)+'</small></span><span style="display:flex;gap:6px"><button class="btn sm" data-lbe="'+i+'" type="button">Edit</button><button class="btn sm bad" data-lbd="'+i+'" type="button">×</button></span></div>'}).join(""):'<div class="hint">No labels yet.</div>')
+     +'<div class="row"><button class="btn gold" id="lbAdd" type="button">+ Add label</button></div><div id="lbMsg"></div></div>');
+    $("lbAdd").onclick=function(){openLabelForm(null)};
+  }).catch(function(e){if(e.message!=="AUTH")toast(e.message,true)});
+}
+function openLabelForm(l){
+  var cats=S.cats.length?S.cats:CATS_DEFAULT;l=l||{};
+  openForm('<div class="sh"><h2>'+(l.match?"Edit label":"Add label")+'</h2><button class="x" data-close="1" type="button" aria-label="Close">×</button></div><div class="sec">'
+   +'<label class="lbl2" for="lbMatch">Name on the receipt</label><input class="inp" id="lbMatch" type="text" maxlength="60" placeholder="e.g. Viva la Juicy or PX271" value="'+esc(l.match||"")+'">'
+   +'<label class="lbl2" for="lbLabel">Label in Expenses</label><input class="inp" id="lbLabel" type="text" maxlength="60" placeholder="e.g. Dulcette" value="'+esc(l.label||"")+'">'
+   +'<label class="lbl2" for="lbCat">Category</label><select class="inp" id="lbCat">'+cats.map(function(c){return '<option'+(l.category===c?" selected":"")+'>'+esc(c)+'</option>'}).join("")+'</select>'
+   +'<div class="warnbox" id="lbErr" hidden></div><div class="row"><button class="btn gold" id="lbSave" type="button">Save</button></div></div>');
+  $("lbSave").onclick=function(){var b=this,er=$("lbErr");er.hidden=true;b.disabled=true;
+    api({action:"aliassave",token:token(),oldMatch:l.match||"",match:$("lbMatch").value,label:$("lbLabel").value,category:$("lbCat").value}).then(function(){toast("Label saved");openLabels()}).catch(function(x){b.disabled=false;if(x.message!=="AUTH"){er.textContent=x.message;er.hidden=false}})};
+}
+$("sheet").addEventListener("click",function(e){
+  var ed=e.target.closest("[data-lbe]"),dl=e.target.closest("[data-lbd]");
+  if(ed&&S.labels[+ed.getAttribute("data-lbe")])openLabelForm(S.labels[+ed.getAttribute("data-lbe")]);
+  else if(dl){var l=S.labels[+dl.getAttribute("data-lbd")];if(l&&confirm('Delete the label "'+l.match+'"?'))api({action:"aliasdelete",token:token(),match:l.match}).then(function(){toast("Label deleted");openLabels()}).catch(function(x){if(x.message!=="AUTH")toast(x.message,true)})}
+});
+$("elabels").addEventListener("click",openLabels);
 
 /* ---------- FEEDBACK ---------- */
 var FBV=[["ember","Ember"],["solace","Solace"],["azure","Azure"],["elysian","Elysian"],["dulcette","Dulcette"],["bombshell","Bombshell"],["sovereign","Sovereign"],["florea","Floréa"],["baccarat","Baccarat"]];
